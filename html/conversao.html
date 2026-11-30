@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conversão &amp; Simuladores | Redes &amp; Indústria</title>
+  <meta name="description" content="Conversor Decimal, Binário e Hexadecimal, Calculadora IPv4/CIDR com Operação AND e Simulador de Telegramas AS-i com Paridade XOR.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a href="../index.html" class="brand">
+      <span class="brand-logo">⚡</span>
+      <span>Redes &amp; Indústria<small>Base de Conhecimento</small></span>
+    </a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">
+    <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
+    <ul class="nav-links">
+      <li><a href="../index.html">Início</a></li>
+      <li><a href="ti-vs-ta.html">TI vs. TA</a></li>
+      <li><a href="topologias.html">Topologias</a></li>
+      <li><a href="glossario.html">Glossário</a></li>
+      <li><a href="redes-escritorio.html">Escritório</a></li>
+      <li><a href="redes-industriais.html">Chão de Fábrica</a></li>
+      <li><a href="conversao.html" class="active">Conversão</a></li>
+      <li><a href="explicacoes.html">Explicações</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="../index.html">Início</a> / Conversão &amp; Simuladores</div>
+      <h1>Calculadoras de Redes &amp; Protocolo AS-i</h1>
+      <p>Converta bases numéricas com passo a passo, calcule endereços de rede IPv4 via operação AND e monte telegramas AS-i de 14 e 7 bits em tempo real.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="subnav-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-bases" role="tab">1. Decimal · Binário · Hex</button>
+        <button type="button" class="tab-btn" data-tab="tab-ip" role="tab">2. IPv4 · CIDR · Operação AND</button>
+        <button type="button" class="tab-btn" data-tab="tab-asi" role="tab">3. Telegrama AS-i &amp; Paridade XOR</button>
+      </div>
+
+      <!-- FERRAMENTA 1: BASES NUMÉRICAS -->
+      <div id="tab-bases" class="tab-panel active">
+        <div class="card static-card">
+          <span class="tag">Octeto &amp; Bases Numéricas</span>
+          <h3>Conversor Universal (Decimal ↔ Binário ↔ Hexadecimal)</h3>
+          <p>Digite em qualquer um dos campos abaixo ou <strong>clique nos bits da Tabela Mágica</strong> (0 a 255) para alternar entre <code>0</code> e <code>1</code>.</p>
+
+          <div class="grid grid-3" style="margin-top:1rem;">
+            <div class="input-group">
+              <label for="in-dec">Decimal (Base 10)</label>
+              <input id="in-dec" class="field-input" type="text" value="70" placeholder="Ex: 70">
+            </div>
+            <div class="input-group">
+              <label for="in-bin">Binário (Base 2)</label>
+              <input id="in-bin" class="field-input" type="text" value="01000110" placeholder="Ex: 01000110">
+            </div>
+            <div class="input-group">
+              <label for="in-hex">Hexadecimal (Base 16)</label>
+              <input id="in-hex" class="field-input" type="text" value="46" placeholder="Ex: 46">
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span>Exemplos dos PDFs:</span>
+            <button type="button" class="btn sm" data-dec="70">70 (3º Octeto)</button>
+            <button type="button" class="btn sm" data-dec="192">192 (0xC0)</button>
+            <button type="button" class="btn sm" data-dec="168">168 (0xA8)</button>
+            <button type="button" class="btn sm" data-dec="15">15 (0x0F)</button>
+            <button type="button" class="btn sm" data-dec="20">20 (AS-i End. 20)</button>
+            <button type="button" class="btn sm" data-dec="11">11 (AS-i End. 11)</button>
+          </div>
+
+          <div id="base-error" class="error-msg"></div>
+
+          <h4 style="margin:1.2rem 0 .4rem; color:var(--amber);">Tabela Mágica dos 8 Bits (clique nos blocos para ligar/desligar)</h4>
+          <div id="magic-bits" class="bit-table"></div>
+
+          <div class="grid grid-2" style="margin-top:1.2rem;">
+            <div>
+              <h4 style="margin:0 0 .5rem; color:var(--cyan);">Passo a Passo: Decimal ↔ Binário</h4>
+              <div id="step-dec-bin" class="step-box"></div>
+            </div>
+            <div>
+              <h4 style="margin:0 0 .5rem; color:var(--green);">Passo a Passo: Hexadecimal &amp; Nibbles (4 bits)</h4>
+              <div id="step-hex-nibbles" class="step-box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FERRAMENTA 2: IPv4 + CIDR + AND -->
+      <div id="tab-ip" class="tab-panel">
+        <div class="card static-card">
+          <span class="tag amber">Sub-redes &amp; Máscaras</span>
+          <h3>Calculadora de Endereço de Rede (Operação Lógica AND)</h3>
+          <p>Cruza o endereço IPv4 com a máscara CIDR bit a bit e calcula o total de dispositivos válidos pela fórmula <strong>2ⁿ − 2</strong>.</p>
+
+          <div class="grid grid-2" style="margin-top:1rem;">
+            <div class="input-group">
+              <label for="ip-addr">Endereço IPv4</label>
+              <input id="ip-addr" class="field-input" type="text" value="192.168.70.15" placeholder="192.168.70.15">
+            </div>
+            <div class="input-group">
+              <label for="ip-cidr">Prefixo CIDR (/1 a /32)</label>
+              <select id="ip-cidr" class="field-select"></select>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <span>Cenários da apostila:</span>
+            <button type="button" class="btn sm" data-ip="192.168.70.15" data-cidr="24">192.168.70.15 /24</button>
+            <button type="button" class="btn sm" data-ip="192.168.70.15" data-cidr="26">192.168.70.15 /26 (Quebrada)</button>
+            <button type="button" class="btn sm" data-ip="192.168.70.15" data-cidr="25">192.168.70.15 /25</button>
+            <button type="button" class="btn sm" data-ip="192.168.70.15" data-cidr="27">192.168.70.15 /27</button>
+          </div>
+
+          <div id="ip-error" class="error-msg"></div>
+
+          <div class="stats" style="margin:1.3rem 0;">
+            <div class="stat"><strong id="res-net">192.168.70.0</strong><span>Endereço de Rede</span></div>
+            <div class="stat"><strong id="res-bcast">192.168.70.255</strong><span>Broadcast</span></div>
+            <div class="stat"><strong id="res-mask">255.255.255.0</strong><span>Máscara Decimal</span></div>
+            <div class="stat"><strong id="res-hosts">254</strong><span id="res-formula">2^8 − 2 hosts válidos</span></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Elemento</th>
+                  <th>1º Octeto</th>
+                  <th>2º Octeto</th>
+                  <th>3º Octeto</th>
+                  <th>4º Octeto</th>
+                </tr>
+              </thead>
+              <tbody id="and-table-body"></tbody>
+            </table>
+          </div>
+
+          <div id="ip-range-callout" class="callout info"></div>
+        </div>
+      </div>
+
+      <!-- FERRAMENTA 3: SIMULADOR AS-I & XOR -->
+      <div id="tab-asi" class="tab-panel">
+        <div class="card static-card">
+          <span class="tag green">Data Exchange · 14 bits / 7 bits</span>
+          <h3>Simulador de Telegrama AS-i &amp; Bit de Paridade Par (XOR)</h3>
+          <p>Configure o endereço do escravo (0 a 31), o tipo de quadro e o estado dos sensores ligados ao módulo <strong>SIEMENS ZU. NR. 23001 S0.0</strong>.</p>
+
+          <div class="preset-row" style="margin-bottom:1.2rem;">
+            <span>Carregar exercícios do PDF:</span>
+            <button type="button" class="btn sm" data-asi-case="1">Caso 1: End. 20 (S1 ON, S2 ON)</button>
+            <button type="button" class="btn sm" data-asi-case="2">Caso 2: End. 11 (S1 OFF, S2 ON)</button>
+            <button type="button" class="btn sm" data-asi-case="3">Caso 3: End. 11 (S1 ON, S2 OFF)</button>
+            <button type="button" class="btn sm" data-asi-case="4">Caso 4: End. 11 (Manter S1 ON, S2 ON)</button>
+          </div>
+
+          <div class="grid grid-2">
+            <div>
+              <div class="grid grid-2">
+                <div class="input-group">
+                  <label for="asi-addr">Endereço do Escravo (0–31)</label>
+                  <input id="asi-addr" class="field-input" type="number" min="0" max="31" value="20">
+                </div>
+                <div class="input-group">
+                  <label for="asi-sb">Control Bit (SB)</label>
+                  <select id="asi-sb" class="field-select">
+                    <option value="0">0 — Dado ou Parâmetro</option>
+                    <option value="1">1 — Comando</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="margin-top:1rem;">
+                <label style="font-size:.82rem; font-weight:700; color:var(--muted); text-transform:uppercase;">Bits de Informação do Mestre (I4 a I0)</label>
+                <div style="display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.45rem;" id="master-info-toggles">
+                  <button type="button" class="btn sm" data-mbit="4">I4: 0</button>
+                  <button type="button" class="btn sm" data-mbit="3">I3: 0</button>
+                  <button type="button" class="btn sm" data-mbit="2">I2: 0</button>
+                  <button type="button" class="btn sm" data-mbit="1">I1: 0</button>
+                  <button type="button" class="btn sm" data-mbit="0">I0: 0</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="asi-module">
+              <div class="asi-module-head">
+                <span>SIEMENS ZU. NR. 23001 S0.0</span>
+                <span id="asi-addr-badge">ADDR: 20 (10100)</span>
+              </div>
+              <div class="sensor-grid">
+                <button type="button" class="sensor-btn active" data-sensor="0">
+                  <span>Sensor 1 (IN1 / I0)</span><span class="led"></span>
+                </button>
+                <button type="button" class="sensor-btn active" data-sensor="1">
+                  <span>Sensor 2 (IN2 / I1)</span><span class="led"></span>
+                </button>
+                <button type="button" class="sensor-btn" data-sensor="2">
+                  <span>Entrada 3 (IN3 / I2)</span><span class="led"></span>
+                </button>
+                <button type="button" class="sensor-btn" data-sensor="3">
+                  <span>Entrada 4 (IN4 / I3)</span><span class="led"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <h4 style="margin:1.5rem 0 .3rem; color:var(--amber);">1. Pedido do Mestre (14 bits) → Pausa do Mestre (3..10)</h4>
+          <div id="master-frame" class="frame-strip"></div>
+          <div id="master-parity-explain" class="step-box"></div>
+
+          <h4 style="margin:1.5rem 0 .3rem; color:var(--cyan);">2. Resposta do Escravo (7 bits) → Pausa do Escravo (1..2)</h4>
+          <div id="slave-frame" class="frame-strip"></div>
+          <div id="slave-parity-explain" class="step-box"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="container pager">
+    <a class="btn" href="redes-industriais.html">← Chão de Fábrica</a>
+    <a class="btn primary" href="explicacoes.html">Explicações Passo a Passo →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>Redes &amp; Indústria</h4>
+        <p>Base de conhecimento sobre infraestrutura de redes locais, protocolos industriais, sub-redes e comunicação AS-i.</p>
+      </div>
+      <div>
+        <h4>Fundamentos</h4>
+        <ul>
+          <li><a href="ti-vs-ta.html">TI vs. TA</a></li>
+          <li><a href="topologias.html">Topologias</a></li>
+          <li><a href="glossario.html">Glossário</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Redes</h4>
+        <ul>
+          <li><a href="redes-escritorio.html">Escritório</a></li>
+          <li><a href="redes-industriais.html">Chão de Fábrica</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Prática &amp; Teoria</h4>
+        <ul>
+          <li><a href="conversao.html">Conversão &amp; Simuladores</a></li>
+          <li><a href="explicacoes.html">Explicações Passo a Passo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação</div>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+<script src="../js/conversao.js"></script>
+
+</body>
+</html>

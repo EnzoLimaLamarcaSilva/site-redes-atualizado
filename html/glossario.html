@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minidicionário | Redes &amp; Indústria</title>
+  <meta name="description" content="Endereço MAC, endereço IP, Gateway e PoE explicados de forma simples.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a href="../index.html" class="brand">
+      <span class="brand-logo">⚡</span>
+      <span>Redes &amp; Indústria<small>Base de Conhecimento</small></span>
+    </a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">
+    <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
+    <ul class="nav-links">
+      <li><a href="../index.html">Início</a></li>
+      <li><a href="ti-vs-ta.html">TI vs. TA</a></li>
+      <li><a href="topologias.html">Topologias</a></li>
+      <li><a href="glossario.html" class="active">Glossário</a></li>
+      <li><a href="redes-escritorio.html">Escritório</a></li>
+      <li><a href="redes-industriais.html">Chão de Fábrica</a></li>
+      <li><a href="conversao.html">Conversão</a></li>
+      <li><a href="explicacoes.html">Explicações</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="../index.html">Início</a> / Glossário</div>
+      <h1>Minidicionário</h1>
+      <p>Termos essenciais que aparecem em qualquer conversa sobre redes, explicados com analogias simples.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2">
+
+        <article class="card term">
+          <div class="abbr">MAC</div>
+          <div>
+            <h3>Endereço MAC</h3>
+            <p class="analogy">A "Placa de Chassi" física</p>
+            <p>Um código hexadecimal imutável gravado de fábrica na placa de rede do equipamento.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr">IP</div>
+          <div>
+            <h3>Endereço IP</h3>
+            <p class="analogy">O "CEP" lógico e temporário</p>
+            <p>É emprestado pela rede ao dispositivo para ele navegar na internet ou conversar com outras redes.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr">GW</div>
+          <div>
+            <h3>Gateway</h3>
+            <p class="analogy">O "portão de saída"</p>
+            <p>O roteador que traduz os IPs da sua rede local (privados) para o IP público da internet.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr">PoE</div>
+          <div>
+            <h3>Power over Ethernet</h3>
+            <p class="analogy">Energia e dados no mesmo cabo</p>
+            <p>Tecnologia que envia eletricidade e dados juntos. Muito usada em câmeras IP.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr">CIDR</div>
+          <div>
+            <h3>Notação CIDR (/24, /26)</h3>
+            <p class="analogy">O divisor de "rua" e "casa"</p>
+            <p>Indica quantos bits <code>1</code> existem na máscara de sub-rede para separar o endereço da rede dos dispositivos.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr">XOR</div>
+          <div>
+            <h3>Lógica XOR (Paridade)</h3>
+            <p class="analogy">O conferente de bits no AS-i</p>
+            <p>Operação lógica usada para calcular o Bit de Paridade Par (PB) nos telegramas industriais AS-i.</p>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="callout info">
+        <strong>Para lembrar:</strong> o MAC identifica o equipamento; o IP identifica onde ele está na rede; o Gateway é a saída para outras redes.
+      </div>
+    </div>
+  </section>
+
+  <div class="container pager">
+    <a class="btn" href="topologias.html">← Topologias</a>
+    <a class="btn primary" href="redes-escritorio.html">Redes de Escritório →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>Redes &amp; Indústria</h4>
+        <p>Base de conhecimento sobre infraestrutura de redes locais, protocolos industriais, sub-redes e comunicação AS-i.</p>
+      </div>
+      <div>
+        <h4>Fundamentos</h4>
+        <ul>
+          <li><a href="ti-vs-ta.html">TI vs. TA</a></li>
+          <li><a href="topologias.html">Topologias</a></li>
+          <li><a href="glossario.html">Glossário</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Redes</h4>
+        <ul>
+          <li><a href="redes-escritorio.html">Escritório</a></li>
+          <li><a href="redes-industriais.html">Chão de Fábrica</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Prática &amp; Teoria</h4>
+        <ul>
+          <li><a href="conversao.html">Conversão &amp; Simuladores</a></li>
+          <li><a href="explicacoes.html">Explicações Passo a Passo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação</div>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+
+</body>
+</html>

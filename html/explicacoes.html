@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explicações Técnicas | Redes &amp; Indústria</title>
+  <meta name="description" content="Explicações passo a passo: Tabela Mágica dos 8 Bits, Notação CIDR, Operação AND, Protocolo AS-i (14 e 7 bits) e Lógica XOR.">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a href="../index.html" class="brand">
+      <span class="brand-logo">⚡</span>
+      <span>Redes &amp; Indústria<small>Base de Conhecimento</small></span>
+    </a>
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">
+    <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
+    <ul class="nav-links">
+      <li><a href="../index.html">Início</a></li>
+      <li><a href="ti-vs-ta.html">TI vs. TA</a></li>
+      <li><a href="topologias.html">Topologias</a></li>
+      <li><a href="glossario.html">Glossário</a></li>
+      <li><a href="redes-escritorio.html">Escritório</a></li>
+      <li><a href="redes-industriais.html">Chão de Fábrica</a></li>
+      <li><a href="conversao.html">Conversão</a></li>
+      <li><a href="explicacoes.html" class="active">Explicações</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="../index.html">Início</a> / Explicações</div>
+      <h1>Explicações: Binário, Sub-redes (CIDR) &amp; Protocolo AS-i</h1>
+      <p>Guia didático reunindo a lógica matemática de endereçamento IP e o funcionamento bit a bit da comunicação industrial Mestre-Escravo AS-i.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="subnav-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="exp-binario" role="tab">Parte 1: Bases, CIDR &amp; Operação AND</button>
+        <button type="button" class="tab-btn" data-tab="exp-asi" role="tab">Parte 2: Telegramas AS-i &amp; Lógica XOR</button>
+      </div>
+
+      <!-- PARTE 1: BINÁRIO, HEXADECIMAL, CIDR E AND -->
+      <div id="exp-binario" class="tab-panel active">
+        <div class="card static-card" style="margin-bottom:1.5rem;">
+          <span class="tag">Fundamentos de Octeto</span>
+          <h3>A Tabela Mágica dos 8 Bits</h3>
+          <p>Cada posição dentro de um octeto IPv4 possui um valor fixo que dobra da direita para a esquerda. Somando todos os valores (<code>128 + 64 + 32 + 16 + 8 + 4 + 2 + 1</code>), o total é <strong>255</strong> — por isso os números de um IP vão de <strong>0 a 255</strong>.</p>
+
+          <div class="bit-table">
+            <div class="bit-cell"><span class="bit-pos">1º bit</span><span class="bit-weight">128</span><span class="bit-val">0</span></div>
+            <div class="bit-cell on"><span class="bit-pos">2º bit</span><span class="bit-weight">64</span><span class="bit-val">1</span></div>
+            <div class="bit-cell"><span class="bit-pos">3º bit</span><span class="bit-weight">32</span><span class="bit-val">0</span></div>
+            <div class="bit-cell"><span class="bit-pos">4º bit</span><span class="bit-weight">16</span><span class="bit-val">0</span></div>
+            <div class="bit-cell"><span class="bit-pos">5º bit</span><span class="bit-weight">8</span><span class="bit-val">0</span></div>
+            <div class="bit-cell on"><span class="bit-pos">6º bit</span><span class="bit-weight">4</span><span class="bit-val">1</span></div>
+            <div class="bit-cell on"><span class="bit-pos">7º bit</span><span class="bit-weight">2</span><span class="bit-val">1</span></div>
+            <div class="bit-cell"><span class="bit-pos">8º bit</span><span class="bit-weight">1</span><span class="bit-val">0</span></div>
+          </div>
+
+          <div class="step-box">
+            <strong>Passo a Passo — Convertendo o número 70 (3º octeto) para Binário:</strong>
+            <ol>
+              <li>128 cabe em 70? Não → <span class="hl-amber">0</span> (ainda temos 70)</li>
+              <li>64 cabe em 70? Sim → <span class="hl-cyan">1</span> (70 − 64 = sobram 6)</li>
+              <li>32 cabe em 6? Não → <span class="hl-amber">0</span></li>
+              <li>16 cabe em 6? Não → <span class="hl-amber">0</span></li>
+              <li>8 cabe em 6? Não → <span class="hl-amber">0</span></li>
+              <li>4 cabe em 6? Sim → <span class="hl-cyan">1</span> (6 − 4 = sobram 2)</li>
+              <li>2 cabe em 2? Sim → <span class="hl-cyan">1</span> (2 − 2 = sobra 0)</li>
+              <li>1 cabe em 0? Não → <span class="hl-amber">0</span> | Juntando os resultados: <span class="hl-green">01000110</span></li>
+            </ol>
+          </div>
+        </div>
+
+        <h2 class="section-title">As 5 Regras de Conversão de Bases</h2>
+        <div class="grid grid-2" style="margin-bottom:1.8rem;">
+          <article class="card">
+            <span class="tag">Regra 1</span>
+            <h3>Binário → Decimal</h3>
+            <p>Multiplique cada bit pela potência de 2 da sua posição (128 a 1) e some os valores onde o bit é igual a <code>1</code>.</p>
+            <div class="step-box">Ex.: <span class="hl-cyan">10101000</span> = (1×128) + (1×32) + (1×8) = <span class="hl-green">168</span></div>
+          </article>
+
+          <article class="card">
+            <span class="tag amber">Regra 2</span>
+            <h3>Decimal → Hexadecimal</h3>
+            <p>Divida sucessivamente por <strong>16</strong> até o quociente ser 0. Leia os restos de baixo para cima (10=A, 11=B, 12=C, 13=D, 14=E, 15=F).</p>
+            <div class="step-box">Ex.: 192 ÷ 16 = 12 (resto <span class="hl-cyan">0</span>) | 12 ÷ 16 = 0 (resto <span class="hl-cyan">12 = C</span>) → <span class="hl-green">C0 (0xC0)</span></div>
+          </article>
+
+          <article class="card">
+            <span class="tag amber">Regra 3</span>
+            <h3>Hexadecimal → Decimal</h3>
+            <p>Multiplique cada dígito hexadecimal pelas potências de 16 da direita para a esquerda (16⁰ = 1, 16¹ = 16) e some tudo.</p>
+            <div class="step-box">Ex.: <span class="hl-cyan">A8</span> → (10 × 16¹) + (8 × 16⁰) = 160 + 8 = <span class="hl-green">168</span></div>
+          </article>
+
+          <article class="card">
+            <span class="tag green">Regras 4 &amp; 5</span>
+            <h3>Binário ↔ Hexadecimal (Nibbles)</h3>
+            <p>Como <strong>16 = 2⁴</strong>, cada dígito hexadecimal equivale a um grupo de 4 bits (<em>nibble</em>) com pesos <code>8 | 4 | 2 | 1</code>.</p>
+            <div class="step-box">Bin → Hex: <span class="hl-cyan">0100 0110</span> → 4 e 6 = <span class="hl-green">46</span><br>Hex → Bin: <span class="hl-cyan">0F</span> → 0 (0000) e F (1111) = <span class="hl-green">00001111</span></div>
+          </article>
+        </div>
+
+        <h2 class="section-title">Notação CIDR, Operação AND e Capacidade (2ⁿ − 2)</h2>
+        <div class="card static-card">
+          <p>Na notação <strong>192.168.70.15/24</strong>, o <code>/24</code> indica 24 bits <code>1</code> na máscara (<code>255.255.255.0</code>) e 8 bits <code>0</code>. O computador cruza IP e Máscara usando a operação lógica <strong>AND (E)</strong>: o resultado só é <code>1</code> quando ambos os bits são <code>1</code>.</p>
+
+          <div class="table-wrap" style="margin:1rem 0;">
+            <table>
+              <thead><tr><th>Elemento</th><th>1º Octeto</th><th>2º Octeto</th><th>3º Octeto</th><th>4º Octeto</th></tr></thead>
+              <tbody>
+                <tr><td>IP (192.168.70.15)</td><td><code>11000000</code></td><td><code>10101000</code></td><td><code>01000110</code></td><td><code>00001111</code></td></tr>
+                <tr><td>Máscara (/24)</td><td><code>11111111</code></td><td><code>11111111</code></td><td><code>11111111</code></td><td><code>00000000</code></td></tr>
+                <tr><td>Resultado (AND)</td><td><code>11000000</code></td><td><code>10101000</code></td><td><code>01000110</code></td><td><code>00000000</code></td></tr>
+                <tr><td>Endereço de Rede</td><td><strong class="hl-green">192</strong></td><td><strong class="hl-green">168</strong></td><td><strong class="hl-green">70</strong></td><td><strong class="hl-green">0</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="pros-cons" style="margin-bottom:1.2rem;">
+            <li><strong>Onde a máscara é 1:</strong> o IP é copiado (define o "nome da rua" ou a <em>Rede</em>).</li>
+            <li><strong>Onde a máscara é 0:</strong> tudo vira zero (define o "número da casa" ou o <em>Dispositivo</em>).</li>
+          </ul>
+
+          <div class="grid grid-2">
+            <div class="callout info" style="margin:0;">
+              <strong>Máscara /24 (8 bits zero):</strong><br>
+              2⁸ − 2 = 256 − 2 = <strong>254 dispositivos válidos</strong> (<code>192.168.70.1</code> até <code>192.168.70.254</code>). Reservados: Rede (<code>.0</code>) e Broadcast (<code>.255</code>).
+            </div>
+            <div class="callout" style="margin:0;">
+              <strong>Máscara Quebrada /26 (6 bits zero):</strong><br>
+              Último octeto <code>11000000</code> = 128 + 64 = <strong>192</strong> (<code>255.255.255.192</code>).<br>
+              2⁶ − 2 = 64 − 2 = <strong>62 dispositivos válidos</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PARTE 2: PROTOCOLO AS-I & XOR -->
+      <div id="exp-asi" class="tab-panel">
+        <div class="card static-card" style="margin-bottom:1.5rem;">
+          <span class="tag amber">Comunicação Cíclica Mestre-Escravo (Data Exchange)</span>
+          <h3>Estrutura dos Telegramas do Protocolo AS-i</h3>
+          <p>Na rede AS-i, o <strong>Mestre (Controller Master)</strong> chama sequencialmente cada escravo (<code>To Slave 1</code> → <code>Slave 1</code>, <code>To Slave 2</code> → <code>Slave 2</code> ... até <code>Slave 31</code>) e reinicia o ciclo sem colisões.</p>
+
+          <div class="grid grid-2" style="margin-top:1rem;">
+            <div class="step-box">
+              <strong class="hl-amber">Pedido do Mestre (14 bits):</strong>
+              <ul>
+                <li><strong>ST (1 bit):</strong> Start bit = <code>0</code></li>
+                <li><strong>SB (1 bit):</strong> Control Bit (<code>0</code>: dado ou parâmetro | <code>1</code>: comando)</li>
+                <li><strong>A4..A0 (5 bits):</strong> Endereço do escravo (0 a 31 em binário)</li>
+                <li><strong>I4..I0 (5 bits):</strong> Informação a ser transferida (5 bits)</li>
+                <li><strong>PB (1 bit):</strong> Bit de Paridade Par</li>
+                <li><strong>EB (1 bit):</strong> Bit final (End bit) = <code>1</code></li>
+                <li><strong>Pausa do Mestre:</strong> <code>3..10</code> períodos</li>
+              </ul>
+            </div>
+            <div class="step-box">
+              <strong class="hl-cyan">Resposta do Escravo (7 bits):</strong>
+              <ul>
+                <li><strong>ST (1 bit):</strong> Start bit = <code>0</code></li>
+                <li><strong>I3..I0 (4 bits):</strong> Estado das entradas/sensores (<code>IN1</code> a <code>IN4</code>)</li>
+                <li><strong>PB (1 bit):</strong> Bit de Paridade Par</li>
+                <li><strong>EB (1 bit):</strong> Bit final (End bit) = <code>1</code></li>
+                <li><strong>Pausa do Escravo:</strong> <code>1..2</code> períodos</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:1.5rem;">
+          <div class="card static-card">
+            <span class="tag green">Porta Lógica XOR (OU Exclusivo)</span>
+            <h3>Regra da Paridade Par (PB) &amp; Simulador XOR</h3>
+            <p>A soma final de todos os bits do tipo <code>1</code> no quadro deve ser <strong>par</strong>. Exemplo: se houver 3 bits <code>1</code>, acrescenta-se <code>PB = 1</code> para totalizar 4 bits <code>1</code>.</p>
+
+            <div class="table-wrap" style="margin-top:.8rem;">
+              <table style="min-width:100%;">
+                <thead><tr><th>A</th><th>+</th><th>B</th><th>S (Saída XOR)</th></tr></thead>
+                <tbody>
+                  <tr><td>0</td><td>+</td><td>0</td><td><strong>0</strong></td></tr>
+                  <tr><td>0</td><td>+</td><td>1</td><td><strong>1</strong></td></tr>
+                  <tr><td>1</td><td>+</td><td>0</td><td><strong>1</strong></td></tr>
+                  <tr><td>1</td><td>+</td><td>1</td><td><strong>0</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="xor-playground">
+              <button type="button" id="xor-a" class="btn sm active-pill">A = 0</button>
+              <span class="xor-op">⊕</span>
+              <button type="button" id="xor-b" class="btn sm active-pill">B = 0</button>
+              <span class="xor-op">=</span>
+              <span id="xor-out" class="xor-result">S = 0</span>
+            </div>
+          </div>
+
+          <div class="card static-card">
+            <span class="tag">Atividade Prática · SIEMENS ZU. NR. 23001 S0.0</span>
+            <h3>Os 4 Estudos de Caso do PDF</h3>
+            <p>Clique nos casos abaixo para inspecionar o pedido de 14 bits e a resposta de 7 bits:</p>
+            <div class="preset-row" style="margin-bottom:1rem;">
+              <button type="button" class="btn sm active-pill" data-exp-case="0">Caso 1 (End. 20)</button>
+              <button type="button" class="btn sm" data-exp-case="1">Caso 2 (End. 11)</button>
+              <button type="button" class="btn sm" data-exp-case="2">Caso 3 (End. 11)</button>
+              <button type="button" class="btn sm" data-exp-case="3">Caso 4 (End. 11)</button>
+            </div>
+            <div id="exp-case-viewer" class="step-box"></div>
+            <div style="margin-top:1rem;">
+              <a href="conversao.html" class="btn sm primary">Testar no Simulador Interativo →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="container pager">
+    <a class="btn" href="conversao.html">← Conversão &amp; Simuladores</a>
+    <a class="btn primary" href="../index.html">Voltar ao Início</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>Redes &amp; Indústria</h4>
+        <p>Base de conhecimento sobre infraestrutura de redes locais, protocolos industriais, sub-redes e comunicação AS-i.</p>
+      </div>
+      <div>
+        <h4>Fundamentos</h4>
+        <ul>
+          <li><a href="ti-vs-ta.html">TI vs. TA</a></li>
+          <li><a href="topologias.html">Topologias</a></li>
+          <li><a href="glossario.html">Glossário</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Redes</h4>
+        <ul>
+          <li><a href="redes-escritorio.html">Escritório</a></li>
+          <li><a href="redes-industriais.html">Chão de Fábrica</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Prática &amp; Teoria</h4>
+        <ul>
+          <li><a href="conversao.html">Conversão &amp; Simuladores</a></li>
+          <li><a href="explicacoes.html">Explicações Passo a Passo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação</div>
+  </div>
+</footer>
+<script src="../js/main.js"></script>
+<script src="../js/explicacoes.js"></script>
+
+</body>
+</html>
