@@ -13,37 +13,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const WEIGHTS_8 = [128, 64, 32, 16, 8, 4, 2, 1];
   let currentValue = 70;
 
+  function formatHex(num) {
+    const raw = num.toString(16).toUpperCase();
+    const targetLen = raw.length <= 2 ? 2 : Math.ceil(raw.length / 2) * 2;
+    return raw.padStart(targetLen, "0");
+  }
+
   function renderBaseConversion(num) {
     currentValue = num;
     baseError.textContent = "";
     const binRaw = num.toString(2);
     const padLen = Math.max(8, Math.ceil(binRaw.length / 4) * 4);
     const binPadded = binRaw.padStart(padLen, "0");
-    const hexUpper = num.toString(16).toUpperCase().padStart(Math.ceil(padLen / 4), "0");
+    const hexUpper = formatHex(num);
 
-    // Tabela Mágica dos 8 Bits (interativa para 0..255)
+    // Tabela Mágica dos 8 Bits (botões acessíveis via delegação)
     if (num <= 255) {
       const bits8 = num.toString(2).padStart(8, "0").split("");
       magicBitsEl.innerHTML = WEIGHTS_8.map((w, idx) => {
         const bit = bits8[idx];
+        const isOn = bit === "1";
         return `
-          <div class="bit-cell clickable ${bit === "1" ? "on" : ""}" data-weight="${w}" title="Clique para alternar o bit ${w}">
+          <button type="button" class="bit-cell clickable ${isOn ? "on" : ""}" data-weight="${w}" aria-pressed="${isOn}" title="Clique para alternar o bit ${w}">
             <span class="bit-pos">${idx + 1}º bit</span>
             <span class="bit-weight">${w}</span>
             <span class="bit-val">${bit}</span>
-          </div>`;
+          </button>`;
       }).join("");
-
-      magicBitsEl.querySelectorAll(".bit-cell.clickable").forEach((cell) => {
-        cell.addEventListener("click", () => {
-          const weight = Number(cell.getAttribute("data-weight"));
-          const toggled = currentValue ^ weight;
-          inDec.value = toggled;
-          updateFromDec();
-        });
-      });
     } else {
-      magicBitsEl.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); font-size:.9rem; padding:.5rem 0;">
+      magicBitsEl.innerHTML = `<div style="grid-column:1/-1;" class="muted-text">
         Número acima de 255 (${binRaw.length} bits). Binário em blocos de 4 bits (nibbles):
         <strong class="hl-cyan">${binPadded.match(/.{1,4}/g).join(" ")}</strong>
       </div>`;
@@ -102,7 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateFromDec() {
     const valStr = inDec.value.trim();
     if (!/^\d+$/.test(valStr)) {
-      baseError.textContent = "Digite um número inteiro decimal válido (ex: 70).";
+      baseError.textContent = "Digite um número inteiro decimal válido (ex.: 70).";
       return;
     }
     const num = Number(valStr);
@@ -111,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     inBin.value = num <= 255 ? num.toString(2).padStart(8, "0") : num.toString(2);
-    inHex.value = num.toString(16).toUpperCase().padStart(2, "0");
+    inHex.value = formatHex(num);
     renderBaseConversion(num);
   }
 
@@ -123,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const num = parseInt(clean, 2);
     inDec.value = num;
-    inHex.value = num.toString(16).toUpperCase().padStart(2, "0");
+    inHex.value = formatHex(num);
     renderBaseConversion(num);
   }
 
@@ -138,6 +136,15 @@ document.addEventListener("DOMContentLoaded", () => {
     inBin.value = num <= 255 ? num.toString(2).padStart(8, "0") : num.toString(2);
     renderBaseConversion(num);
   }
+
+  // Delegação de eventos para a Tabela Mágica dos 8 Bits
+  magicBitsEl.addEventListener("click", (e) => {
+    const cell = e.target.closest(".bit-cell.clickable");
+    if (!cell) return;
+    const weight = Number(cell.getAttribute("data-weight"));
+    inDec.value = currentValue ^ weight;
+    updateFromDec();
+  });
 
   inDec.addEventListener("input", updateFromDec);
   inBin.addEventListener("input", updateFromBin);
@@ -163,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
   for (let c = 1; c <= 32; c++) {
     const opt = document.createElement("option");
     opt.value = c;
-    opt.textContent = `/${c} (${32 - c} bits zero para hosts)`;
+    opt.textContent = `/${c} (${32 - c} ${32 - c === 1 ? "bit" : "bits"} zero para hosts)`;
     if (c === 24) opt.selected = true;
     cidrSelect.appendChild(opt);
   }
@@ -178,7 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const ipOctets = parts.map(Number);
     const cidr = Number(cidrSelect.value);
-    const maskInt = cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
+    const maskInt = (0xffffffff << (32 - cidr)) >>> 0;
     const ipInt = ((ipOctets[0] << 24) | (ipOctets[1] << 16) | (ipOctets[2] << 8) | ipOctets[3]) >>> 0;
     const netInt = (ipInt & maskInt) >>> 0;
     const bcastInt = (netInt | (~maskInt >>> 0)) >>> 0;
@@ -189,13 +196,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const bcastOctets = toOctets(bcastInt);
 
     const zeroBits = 32 - cidr;
-    const validHosts = zeroBits >= 2 ? Math.pow(2, zeroBits) - 2 : 0;
+    const totalAddresses = Math.pow(2, zeroBits);
+    let validHostsLabel = "";
+    let formulaLabel = "";
+
+    if (zeroBits >= 2) {
+      validHostsLabel = (totalAddresses - 2).toLocaleString("pt-BR");
+      formulaLabel = `2^${zeroBits} − 2 hosts válidos`;
+    } else if (zeroBits === 1) {
+      validHostsLabel = "2 (P2P)";
+      formulaLabel = "RFC 3021 · enlace ponto a ponto";
+    } else {
+      validHostsLabel = "1 (Host)";
+      formulaLabel = "Rota de host único (/32)";
+    }
 
     document.getElementById("res-net").textContent = netOctets.join(".");
-    document.getElementById("res-bcast").textContent = bcastOctets.join(".");
+    document.getElementById("res-bcast").textContent = zeroBits >= 2 ? bcastOctets.join(".") : "N/A";
     document.getElementById("res-mask").textContent = maskOctets.join(".");
-    document.getElementById("res-hosts").textContent = validHosts.toLocaleString("pt-BR");
-    document.getElementById("res-formula").textContent = `2^${zeroBits} − 2 hosts válidos`;
+    document.getElementById("res-hosts").textContent = validHostsLabel;
+    document.getElementById("res-formula").textContent = formulaLabel;
 
     const fmtBin = (octs) => octs.map((o) => `<td><code>${o.toString(2).padStart(8, "0")}</code></td>`).join("");
     const fmtDec = (octs) => octs.map((o) => `<td><strong class="hl-green">${o}</strong></td>`).join("");
@@ -207,11 +227,16 @@ document.addEventListener("DOMContentLoaded", () => {
       <tr><td>Endereço de Rede</td>${fmtDec(netOctets)}</tr>
     `;
 
-    const firstHost = toOctets((netInt + 1) >>> 0).join(".");
-    const lastHost = toOctets((bcastInt - 1) >>> 0).join(".");
-    document.getElementById("ip-range-callout").innerHTML = zeroBits >= 2
-      ? `<strong>Resumo da Sub-rede:</strong> Rede <code>${netOctets.join(".")}</code> · Broadcast <code>${bcastOctets.join(".")}</code> · Faixa de dispositivos válidos: <strong>${firstHost}</strong> até <strong>${lastHost}</strong> (${Math.pow(2, zeroBits)} endereços totais − 2 reservados).`
-      : `<strong>Prefixo /${cidr}:</strong> ${Math.pow(2, zeroBits)} endereço(s) total(is) sem divisão tradicional de rede/broadcast.`;
+    const callout = document.getElementById("ip-range-callout");
+    if (zeroBits >= 2) {
+      const firstHost = toOctets((netInt + 1) >>> 0).join(".");
+      const lastHost = toOctets((bcastInt - 1) >>> 0).join(".");
+      callout.innerHTML = `<strong>Resumo da Sub-rede:</strong> Rede <code>${netOctets.join(".")}</code> · Broadcast <code>${bcastOctets.join(".")}</code> · Faixa de dispositivos válidos: <strong>${firstHost}</strong> até <strong>${lastHost}</strong> (${totalAddresses.toLocaleString("pt-BR")} endereços totais − 2 reservados).`;
+    } else if (zeroBits === 1) {
+      callout.innerHTML = `<strong>Prefixo /31 (RFC 3021):</strong> 2 endereços utilizáveis (<code>${netOctets.join(".")}</code> e <code>${bcastOctets.join(".")}</code>) dedicados a enlaces ponto a ponto entre roteadores, sem reserva de rede/broadcast.`;
+    } else {
+      callout.innerHTML = `<strong>Prefixo /32:</strong> identifica um único dispositivo (<code>${netOctets.join(".")}</code>), comum em interfaces loopback e regras de firewall/roteamento.`;
+    }
   }
 
   ipInput.addEventListener("input", calculateSubnet);
@@ -232,38 +257,61 @@ document.addEventListener("DOMContentLoaded", () => {
      ========================================================= */
   const asiAddrInput = document.getElementById("asi-addr");
   const asiSbSelect = document.getElementById("asi-sb");
+  const asiError = document.getElementById("asi-error");
   const masterFrameEl = document.getElementById("master-frame");
   const slaveFrameEl = document.getElementById("slave-frame");
   const masterParityEl = document.getElementById("master-parity-explain");
   const slaveParityEl = document.getElementById("slave-parity-explain");
   const asiAddrBadge = document.getElementById("asi-addr-badge");
+  const masterInfoWrap = document.getElementById("master-info-toggles");
+  const sensorGridWrap = document.querySelector(".sensor-grid");
 
   const masterInfoBits = [0, 0, 0, 0, 0]; // I4..I0
   const sensorStates = [1, 1, 0, 0];     // I0(S1), I1(S2), I2(IN3), I3(IN4)
 
   function syncMasterInfoButtons() {
-    document.querySelectorAll("[data-mbit]").forEach((btn) => {
+    masterInfoWrap.querySelectorAll("[data-mbit]").forEach((btn) => {
       const bitNum = Number(btn.getAttribute("data-mbit"));
       const idx = 4 - bitNum;
+      const isOn = masterInfoBits[idx] === 1;
       btn.textContent = `I${bitNum}: ${masterInfoBits[idx]}`;
-      btn.classList.toggle("active-pill", masterInfoBits[idx] === 1);
+      btn.classList.toggle("active-pill", isOn);
+      btn.setAttribute("aria-pressed", String(isOn));
     });
   }
 
-  function renderAsi() {
-    let addr = parseInt(asiAddrInput.value, 10);
-    if (isNaN(addr) || addr < 0) addr = 0;
-    if (addr > 31) addr = 31;
+  function syncSensorButtons() {
+    sensorGridWrap.querySelectorAll("[data-sensor]").forEach((btn) => {
+      const idx = Number(btn.getAttribute("data-sensor"));
+      const isOn = sensorStates[idx] === 1;
+      btn.classList.toggle("active", isOn);
+      btn.setAttribute("aria-pressed", String(isOn));
+    });
+  }
+
+  function renderAsi(clampInput = false) {
+    asiError.textContent = "";
+    const raw = parseInt(asiAddrInput.value, 10);
+    let addr = raw;
+
+    if (isNaN(raw)) {
+      addr = 0;
+      asiError.textContent = "Informe um endereço AS-i entre 0 e 31.";
+    } else if (raw < 0 || raw > 31) {
+      addr = Math.max(0, Math.min(31, raw));
+      asiError.textContent = "No AS-i padrão o endereço de 5 bits vai de 0 a 31 (ajustado automaticamente).";
+      if (clampInput) asiAddrInput.value = addr;
+    }
 
     const sb = Number(asiSbSelect.value);
     const addrBits = addr.toString(2).padStart(5, "0").split("").map(Number);
     asiAddrBadge.textContent = `ADDR: ${addr} (${addrBits.join("")})`;
 
-    // Pedido do Mestre: ST(0) + SB + A4..A0 + I4..I0 + PB + EB(1)
+    // Pedido do Mestre: ST(0) + CB/SB + A4..A0 + I4..I0 + PB + EB(1)
     const mPayload = [0, sb, ...addrBits, ...masterInfoBits];
     const mOnes = mPayload.reduce((acc, b) => acc + b, 0);
-    const mPb = mOnes % 2 === 0 ? 0 : 1; // XOR acumulado -> paridade par
-    const mLabels = ["ST", "SB", "A4", "A3", "A2", "A1", "A0", "I4", "I3", "I2", "I1", "I0", "PB", "EB"];
+    const mPb = mOnes % 2 === 0 ? 0 : 1;
+    const mLabels = ["ST", "CB", "A4", "A3", "A2", "A1", "A0", "I4", "I3", "I2", "I1", "I0", "PB", "EB"];
     const mClasses = ["st", "sb", "addr", "addr", "addr", "addr", "addr", "info", "info", "info", "info", "info", "pb", "eb"];
     const mFull = [...mPayload, mPb, 1];
 
@@ -295,27 +343,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
     slaveParityEl.innerHTML = `
       <strong>Cálculo de Paridade Par (XOR) da Resposta:</strong>
-      Sensor 1 (I0)=<span class="hl-cyan">${sensorStates[0]}</span>, Sensor 2 (I1)=<span class="hl-cyan">${sensorStates[1]}</span> |
+      IN4(I3)=<span class="hl-cyan">${sensorStates[3]}</span>, IN3(I2)=<span class="hl-cyan">${sensorStates[2]}</span>,
+      IN2(I1)=<span class="hl-cyan">${sensorStates[1]}</span>, IN1(I0)=<span class="hl-cyan">${sensorStates[0]}</span> |
       Bits <code>1</code> = <span class="hl-amber">${sOnes}</span> (${sOnes % 2 === 0 ? "par" : "ímpar → +1"}).
       Logo, <span class="hl-green">PB = ${sPb}</span>.`;
   }
 
-  document.querySelectorAll("[data-mbit]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = 4 - Number(btn.getAttribute("data-mbit"));
-      masterInfoBits[idx] = masterInfoBits[idx] ? 0 : 1;
-      syncMasterInfoButtons();
-      renderAsi();
-    });
+  masterInfoWrap.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-mbit]");
+    if (!btn) return;
+    const idx = 4 - Number(btn.getAttribute("data-mbit"));
+    masterInfoBits[idx] = masterInfoBits[idx] ? 0 : 1;
+    syncMasterInfoButtons();
+    renderAsi();
   });
 
-  document.querySelectorAll("[data-sensor]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const sIdx = Number(btn.getAttribute("data-sensor"));
-      sensorStates[sIdx] = sensorStates[sIdx] ? 0 : 1;
-      btn.classList.toggle("active", sensorStates[sIdx] === 1);
-      renderAsi();
-    });
+  sensorGridWrap.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-sensor]");
+    if (!btn) return;
+    const sIdx = Number(btn.getAttribute("data-sensor"));
+    sensorStates[sIdx] = sensorStates[sIdx] ? 0 : 1;
+    syncSensorButtons();
+    renderAsi();
   });
 
   document.querySelectorAll("[data-asi-case]").forEach((btn) => {
@@ -323,26 +372,293 @@ document.addEventListener("DOMContentLoaded", () => {
       const c = btn.getAttribute("data-asi-case");
       asiSbSelect.value = "0";
       masterInfoBits.fill(0);
-      sensorStates[2] = 0;
-      sensorStates[3] = 0;
+      sensorStates.fill(0);
 
       if (c === "1") { asiAddrInput.value = 20; sensorStates[0] = 1; sensorStates[1] = 1; }
-      if (c === "2") { asiAddrInput.value = 11; sensorStates[0] = 0; sensorStates[1] = 1; }
-      if (c === "3") { asiAddrInput.value = 11; sensorStates[0] = 1; sensorStates[1] = 0; }
+      if (c === "2") { asiAddrInput.value = 11; sensorStates[1] = 1; }
+      if (c === "3") { asiAddrInput.value = 11; sensorStates[0] = 1; }
       if (c === "4") { asiAddrInput.value = 11; masterInfoBits[3] = 1; sensorStates[0] = 1; sensorStates[1] = 1; }
+      if (c === "5") {
+        // Exemplo do Relatório Técnico: End. 3 (00011), Saídas O0 e O2 (00101), Entradas (1010 -> I3=1, I2=0, I1=1, I0=0)
+        asiAddrInput.value = 3;
+        masterInfoBits[2] = 1; // I2
+        masterInfoBits[4] = 1; // I0
+        sensorStates[3] = 1;   // I3
+        sensorStates[1] = 1;   // I1
+      }
 
       syncMasterInfoButtons();
-      document.querySelectorAll("[data-sensor]").forEach((sbBtn) => {
-        const idx = Number(sbBtn.getAttribute("data-sensor"));
-        sbBtn.classList.toggle("active", sensorStates[idx] === 1);
-      });
-      renderAsi();
+      syncSensorButtons();
+      renderAsi(true);
     });
   });
 
-  asiAddrInput.addEventListener("input", renderAsi);
-  asiSbSelect.addEventListener("change", renderAsi);
+  asiAddrInput.addEventListener("input", () => renderAsi(false));
+  asiAddrInput.addEventListener("blur", () => renderAsi(true));
+  asiSbSelect.addEventListener("change", () => renderAsi(true));
 
   syncMasterInfoButtons();
-  renderAsi();
+  syncSensorButtons();
+  renderAsi(true);
+
+  /* =========================================================
+     4. SIMULADOR MODBUS RTU & CALCULADORA CRC-16 (0xA001)
+     ========================================================= */
+  const mbSlave = document.getElementById("mb-slave");
+  const mbFunc = document.getElementById("mb-func");
+  const mbAddr = document.getElementById("mb-addr");
+  const mbParam = document.getElementById("mb-param");
+  const mbParamLabel = document.getElementById("mb-param-label");
+  const mbMode = document.getElementById("mb-mode");
+  const mbError = document.getElementById("mb-error");
+  const mbReqFrame = document.getElementById("mb-req-frame");
+  const mbReqExplain = document.getElementById("mb-req-explain");
+  const mbRespFrame = document.getElementById("mb-resp-frame");
+  const mbRespExplain = document.getElementById("mb-resp-explain");
+  const crcRawInput = document.getElementById("crc-raw-input");
+  const crcRawResult = document.getElementById("crc-raw-result");
+
+  function calcModbusCRC16(bytes) {
+    let crc = 0xffff;
+    for (const b of bytes) {
+      crc ^= b & 0xff;
+      for (let i = 0; i < 8; i++) {
+        if (crc & 0x0001) {
+          crc = (crc >>> 1) ^ 0xa001;
+        } else {
+          crc >>>= 1;
+        }
+      }
+    }
+    return crc & 0xffff;
+  }
+
+  const hex2 = (n) => (n & 0xff).toString(16).toUpperCase().padStart(2, "0");
+  const hex4 = (n) => (n & 0xffff).toString(16).toUpperCase().padStart(4, "0");
+
+  function renderModbusFrame(container, items) {
+    container.innerHTML = items.map((it) => `
+      <div class="f-bit ${it.cls}">
+        <span class="f-lbl">${it.lbl}</span>
+        <span class="f-val">${it.val}</span>
+      </div>`).join("");
+  }
+
+  function updateModbusSimulator() {
+    if (!mbSlave) return;
+    mbError.textContent = "";
+
+    let slave = parseInt(mbSlave.value, 10);
+    const fn = parseInt(mbFunc.value, 16);
+    let addr = parseInt(mbAddr.value, 10);
+    let param = parseInt(mbParam.value, 10);
+
+    if (isNaN(slave) || slave < 0 || slave > 247) {
+      mbError.textContent = "Endereço Slave ID válido: 0 (Broadcast) ou 1 a 247.";
+      return;
+    }
+    if (isNaN(addr) || addr < 0 || addr > 65535) {
+      mbError.textContent = "Endereço inicial deve ficar entre 0 e 65535 (0x0000 a 0xFFFF).";
+      return;
+    }
+
+    const isWriteSingle = fn === 0x05 || fn === 0x06;
+    mbParamLabel.textContent = fn === 0x05
+      ? "Valor da Bobina (0 = OFF, 1 = ON)"
+      : fn === 0x06
+        ? "Valor a Escrever (0–65535)"
+        : "Quantidade a Ler (1–16)";
+
+    if (isNaN(param) || param < 0 || (!isWriteSingle && (param < 1 || param > 16)) || (fn === 0x06 && param > 65535)) {
+      mbError.textContent = isWriteSingle
+        ? "Informe um valor válido para escrita."
+        : "Informe uma quantidade entre 1 e 16 para visualização.";
+      return;
+    }
+
+    const paramWord = fn === 0x05 ? (param ? 0xff00 : 0x0000) : param;
+    const reqBytes = [
+      slave,
+      fn,
+      (addr >>> 8) & 0xff,
+      addr & 0xff,
+      (paramWord >>> 8) & 0xff,
+      paramWord & 0xff
+    ];
+    const reqCrc = calcModbusCRC16(reqBytes);
+    const reqCrcLo = reqCrc & 0xff;
+    const reqCrcHi = (reqCrc >>> 8) & 0xff;
+
+    renderModbusFrame(mbReqFrame, [
+      { lbl: "Silêncio", val: "≥3,5T", cls: "silent" },
+      { lbl: "Slave ID", val: hex2(reqBytes[0]), cls: "mb-addr" },
+      { lbl: "Função", val: hex2(reqBytes[1]), cls: "mb-fn" },
+      { lbl: "End. Hi", val: hex2(reqBytes[2]), cls: "mb-data" },
+      { lbl: "End. Lo", val: hex2(reqBytes[3]), cls: "mb-data" },
+      { lbl: isWriteSingle ? "Val. Hi" : "Qtd. Hi", val: hex2(reqBytes[4]), cls: "mb-data" },
+      { lbl: isWriteSingle ? "Val. Lo" : "Qtd. Lo", val: hex2(reqBytes[5]), cls: "mb-data" },
+      { lbl: "CRC Lo", val: hex2(reqCrcLo), cls: "mb-crc" },
+      { lbl: "CRC Hi", val: hex2(reqCrcHi), cls: "mb-crc" },
+      { lbl: "Silêncio", val: "≥3,5T", cls: "silent" }
+    ]);
+
+    const fullReqHex = [...reqBytes, reqCrcLo, reqCrcHi].map(hex2).join(" ");
+    const modiconRef = fn === 0x03 || fn === 0x06 ? ` (registrador ${40001 + addr} na notação Modicon)` : "";
+    mbReqExplain.innerHTML = `
+      <strong>Quadro em Hexadecimal:</strong> <span class="hl-cyan">${fullReqHex}</span><br>
+      Slave <span class="hl-amber">${slave === 0 ? "0 (Broadcast)" : slave}</span> · Função <span class="hl-purple">0x${hex2(fn)}</span> ·
+      End. inicial <code>0x${hex4(addr)}</code> (${addr} dec)${modiconRef} ·
+      CRC-16 = <code>0x${hex4(reqCrc)}</code> → enviado em Little-Endian: <span class="hl-green">${hex2(reqCrcLo)} ${hex2(reqCrcHi)}</span>.`;
+
+    // Resposta do Escravo
+    if (slave === 0) {
+      renderModbusFrame(mbRespFrame, [{ lbl: "Broadcast", val: "SEM RESPOSTA", cls: "silent" }]);
+      mbRespExplain.innerHTML = `<strong>Modo Broadcast (Endereço 0x00):</strong> todos os escravos executam o comando, mas <strong>nenhum responde</strong> para evitar colisões no barramento RS-485.`;
+      return;
+    }
+
+    const mode = mbMode.value;
+    if (mode !== "ok") {
+      const exCode = parseInt(mode, 16);
+      const exFn = (fn | 0x80) & 0xff;
+      const exBytes = [slave, exFn, exCode];
+      const exCrc = calcModbusCRC16(exBytes);
+      const exLo = exCrc & 0xff;
+      const exHi = (exCrc >>> 8) & 0xff;
+      const exNames = { 1: "Função Ilegal", 2: "Endereço de Dados Ilegal", 3: "Valor de Dados Ilegal" };
+
+      renderModbusFrame(mbRespFrame, [
+        { lbl: "Silêncio", val: "≥3,5T", cls: "silent" },
+        { lbl: "Slave ID", val: hex2(slave), cls: "mb-addr" },
+        { lbl: "Fn + 0x80", val: hex2(exFn), cls: "mb-err" },
+        { lbl: "Exceção", val: hex2(exCode), cls: "mb-err" },
+        { lbl: "CRC Lo", val: hex2(exLo), cls: "mb-crc" },
+        { lbl: "CRC Hi", val: hex2(exHi), cls: "mb-crc" },
+        { lbl: "Silêncio", val: "≥3,5T", cls: "silent" }
+      ]);
+      mbRespExplain.innerHTML = `
+        <strong>Quadro de Exceção:</strong> <span class="hl-red">${[...exBytes, exLo, exHi].map(hex2).join(" ")}</span><br>
+        O escravo soma <code>0x80</code> à função (<code>0x${hex2(fn)}</code> → <span class="hl-red">0x${hex2(exFn)}</span>) e informa o código <code>0x${hex2(exCode)}</code> (${exNames[exCode]}).`;
+      return;
+    }
+
+    // Resposta normal simulada
+    let respBytes = [];
+    let respItems = [
+      { lbl: "Silêncio", val: "≥3,5T", cls: "silent" },
+      { lbl: "Slave ID", val: hex2(slave), cls: "mb-addr" },
+      { lbl: "Função", val: hex2(fn), cls: "mb-fn" }
+    ];
+    let note = "";
+
+    if (isWriteSingle) {
+      respBytes = [...reqBytes];
+      respItems.push(
+        { lbl: "End. Hi", val: hex2(reqBytes[2]), cls: "mb-data" },
+        { lbl: "End. Lo", val: hex2(reqBytes[3]), cls: "mb-data" },
+        { lbl: "Val. Hi", val: hex2(reqBytes[4]), cls: "mb-data" },
+        { lbl: "Val. Lo", val: hex2(reqBytes[5]), cls: "mb-data" }
+      );
+      note = "Em escritas simples (0x05/0x06), o escravo ecoa integralmente a requisição confirmando a gravação.";
+    } else if (fn === 0x03 || fn === 0x04) {
+      const sampleVals = [0x022b, 0x0064, 0x00ff, 0x0190]; // 555, 100, 255, 400
+      const byteCount = param * 2;
+      respBytes = [slave, fn, byteCount];
+      respItems.push({ lbl: "Bytes", val: hex2(byteCount), cls: "mb-data" });
+      const decoded = [];
+      for (let i = 0; i < param; i++) {
+        const v = sampleVals[i % sampleVals.length];
+        const hi = (v >>> 8) & 0xff;
+        const lo = v & 0xff;
+        respBytes.push(hi, lo);
+        respItems.push(
+          { lbl: `R${i + 1} Hi`, val: hex2(hi), cls: "mb-data" },
+          { lbl: `R${i + 1} Lo`, val: hex2(lo), cls: "mb-data" }
+        );
+        decoded.push(`Reg ${i + 1} (0x${hex4(addr + i)}) = <code>0x${hex4(v)}</code> (${v})`);
+      }
+      note = `Byte Count = ${byteCount} (${param} registrador${param > 1 ? "es" : ""} × 2 bytes). Valores simulados: ${decoded.join(" · ")}.`;
+    } else {
+      const byteCount = Math.ceil(param / 8);
+      respBytes = [slave, fn, byteCount];
+      respItems.push({ lbl: "Bytes", val: hex2(byteCount), cls: "mb-data" });
+      for (let i = 0; i < byteCount; i++) {
+        const v = i === 0 ? 0x05 : 0x01;
+        respBytes.push(v);
+        respItems.push({ lbl: `Bits ${i + 1}`, val: hex2(v), cls: "mb-data" });
+      }
+      note = `Leitura de ${param} bit(s) empacotado(s) em ${byteCount} byte(s) de resposta.`;
+    }
+
+    const respCrc = calcModbusCRC16(respBytes);
+    const respLo = respCrc & 0xff;
+    const respHi = (respCrc >>> 8) & 0xff;
+    respItems.push(
+      { lbl: "CRC Lo", val: hex2(respLo), cls: "mb-crc" },
+      { lbl: "CRC Hi", val: hex2(respHi), cls: "mb-crc" },
+      { lbl: "Silêncio", val: "≥3,5T", cls: "silent" }
+    );
+    renderModbusFrame(mbRespFrame, respItems);
+
+    const fullRespHex = [...respBytes, respLo, respHi].map(hex2).join(" ");
+    mbRespExplain.innerHTML = `
+      <strong>Resposta em Hexadecimal:</strong> <span class="hl-green">${fullRespHex}</span><br>
+      ${note}<br>
+      CRC-16 = <code>0x${hex4(respCrc)}</code> → enviado em Little-Endian: <span class="hl-green">${hex2(respLo)} ${hex2(respHi)}</span>.`;
+  }
+
+  function updateRawCrc() {
+    if (!crcRawInput || !crcRawResult) return;
+    const tokens = crcRawInput.value.trim().split(/[\s,;-]+/).filter(Boolean);
+    if (!tokens.length || tokens.some((t) => !/^[0-9a-fA-F]{1,2}$/.test(t))) {
+      crcRawResult.innerHTML = `<span class="hl-red">Informe bytes hexadecimais separados por espaço (ex.: 01 03 00 6B 00 02).</span>`;
+      return;
+    }
+    const bytes = tokens.map((t) => parseInt(t, 16));
+    const crc = calcModbusCRC16(bytes);
+    const lo = crc & 0xff;
+    const hi = (crc >>> 8) & 0xff;
+    crcRawResult.innerHTML = `
+      <strong>Bytes analisados (${bytes.length}):</strong> <code>${bytes.map(hex2).join(" ")}</code><br>
+      <strong>CRC-16 (polinômio 0xA001):</strong> <code>0x${hex4(crc)}</code> →
+      <strong>Little-Endian (no barramento):</strong> <span class="hl-green">${hex2(lo)} ${hex2(hi)}</span><br>
+      <strong>Quadro Completo:</strong> <span class="hl-cyan">${[...bytes, lo, hi].map(hex2).join(" ")}</span>`;
+  }
+
+  if (mbSlave) {
+    [mbSlave, mbFunc, mbAddr, mbParam, mbMode].forEach((el) => {
+      el.addEventListener("input", updateModbusSimulator);
+      el.addEventListener("change", updateModbusSimulator);
+    });
+
+    document.querySelectorAll("[data-mb-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = btn.getAttribute("data-mb-preset");
+        mbMode.value = "ok";
+        if (p === "read03") {
+          mbSlave.value = 1; mbFunc.value = "03"; mbAddr.value = 107; mbParam.value = 2;
+        } else if (p === "write06") {
+          mbSlave.value = 1; mbFunc.value = "06"; mbAddr.value = 10; mbParam.value = 1500;
+        } else if (p === "coil05") {
+          mbSlave.value = 2; mbFunc.value = "05"; mbAddr.value = 0; mbParam.value = 1;
+        } else if (p === "broadcast") {
+          mbSlave.value = 0; mbFunc.value = "06"; mbAddr.value = 1; mbParam.value = 0;
+        } else if (p === "exception") {
+          mbSlave.value = 1; mbFunc.value = "03"; mbAddr.value = 9999; mbParam.value = 2; mbMode.value = "02";
+        }
+        updateModbusSimulator();
+      });
+    });
+
+    crcRawInput.addEventListener("input", updateRawCrc);
+    document.querySelectorAll("[data-crc-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        crcRawInput.value = btn.getAttribute("data-crc-sample");
+        updateRawCrc();
+      });
+    });
+
+    updateModbusSimulator();
+    updateRawCrc();
+  }
 });

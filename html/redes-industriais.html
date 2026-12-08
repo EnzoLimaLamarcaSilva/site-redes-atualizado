@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Redes Industriais | Redes &amp; Indústria</title>
-  <meta name="description" content="Profinet, EtherCAT, Fieldbus, AS-i, IO-Link, HART, OPC UA e MQTT.">
+  <title>Redes Industriais | Redes & Indústria</title>
+  <meta name="description" content="Modbus RTU sobre RS-485/MAX485, AS-i com modulação APM e cabo perfilado amarelo, Profinet, EtherCAT, HART, OPC UA e síntese comparativa.">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -12,10 +12,10 @@
 <header class="site-header">
   <div class="container nav">
     <a href="../index.html" class="brand">
-      <span class="brand-logo">⚡</span>
+      <span class="brand-logo" aria-hidden="true">⚡</span>
       <span>Redes &amp; Indústria<small>Base de Conhecimento</small></span>
     </a>
-    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu de navegação">
     <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
     <ul class="nav-links">
       <li><a href="../index.html">Início</a></li>
@@ -23,7 +23,7 @@
       <li><a href="topologias.html">Topologias</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="redes-escritorio.html">Escritório</a></li>
-      <li><a href="redes-industriais.html" class="active">Chão de Fábrica</a></li>
+      <li><a href="redes-industriais.html" class="active" aria-current="page">Chão de Fábrica</a></li>
       <li><a href="conversao.html">Conversão</a></li>
       <li><a href="explicacoes.html">Explicações</a></li>
     </ul>
@@ -34,8 +34,8 @@
   <section class="page-hero">
     <div class="container">
       <div class="breadcrumb"><a href="../index.html">Início</a> / Redes Industriais</div>
-      <h1>Bloco B: Redes de Chão de Fábrica</h1>
-      <p>O foco total aqui é suportar calor, poeira e vibração, sem atrasar dados.</p>
+      <h1>Bloco B: Redes de Chão de Fábrica (TA)</h1>
+      <p>Projetadas para suportar calor, poeira, vibração e forte ruído eletromagnético, garantindo determinismo do nível de sensor até a nuvem.</p>
     </div>
   </section>
 
@@ -47,59 +47,99 @@
           <div class="icon">🚀</div>
           <h3>Ethernet Industrial</h3>
           <span class="tag">Alta velocidade</span>
-          <p>Redes como Profinet e Modbus TCP usam as mesmas regras da TI, mas com cabos blindados espessos e conectores de rosca (M12).</p>
-          <p>O <strong>EtherCAT</strong> é a estrela tecnológica: lê os dados <em>on-the-fly</em>, sem parar o pacote, processando em milissegundos.</p>
+          <p>Protocolos como <strong>Profinet</strong> e <strong>Modbus TCP</strong> (porta 502, cabeçalho MBAP de 7 bytes) combinam a infraestrutura Ethernet com cabos blindados espessos e conectores de rosca (M12).</p>
+          <p>O <strong>EtherCAT</strong> processa dados <em>on-the-fly</em>, sem parar o pacote, entregando sincronismo em microssegundos/milissegundos.</p>
           <ul class="proto-list"><li>Profinet</li><li>Modbus TCP</li><li>EtherCAT</li></ul>
         </article>
 
         <article class="card">
-          <div class="icon amber">🔗</div>
-          <h3>Fieldbus</h3>
-          <span class="tag amber">O barramento clássico</span>
-          <p>Profibus DP e DeviceNet usam a regra <strong>Mestre-Escravo</strong>: o controlador mestre chama cada sensor (escravo) pela vez, impossibilitando colisões.</p>
-          <p>O <strong>CC-Link</strong> é o padrão dominante asiático, conhecido pela comunicação ultrarrápida em máquinas Mitsubishi e Omron.</p>
-          <ul class="proto-list"><li>Profibus DP</li><li>DeviceNet</li><li>CC-Link</li></ul>
+          <div class="icon amber">🔧</div>
+          <h3>Modbus RTU (RS-485)</h3>
+          <span class="tag amber">Mestre-Escravo Serial · 1979</span>
+          <p>Padrão aberto da Modicon que opera em modo <strong>half-duplex</strong> sobre par trançado diferencial <strong>RS-485</strong> (<code>A/D−</code> e <code>B/D+</code>), usando transceptores como o <strong>MAX485</strong> (<code>DE</code> e <code>/RE</code>).</p>
+          <p>Um único Mestre controla até <strong>247 escravos</strong> (endereços 1–247; <code>0</code> é broadcast sem resposta). Delimita quadros por silêncio (<code>≥ 3,5T</code>) e valida integridade via <strong>CRC-16</strong> (<code>0xA001</code>). Alcance de até <strong>1.200 m</strong> com terminadores de <code>120 Ω</code>.</p>
+          <ul class="proto-list"><li>Modbus RTU</li><li>RS-485</li><li>MAX485</li><li>CRC-16</li></ul>
         </article>
 
         <article class="card">
           <div class="icon green">📡</div>
-          <h3>Sensores e Base da Pirâmide</h3>
-          <span class="tag green">Nível de campo</span>
-          <p>O <strong>AS-i</strong> usa um cabo amarelo achatado onde os botões são "espetados" como grampos, sem precisar cortar fios.</p>
-          <p>O <strong>IO-Link</strong> transforma um sensor básico e "burro" (como um detector de presença) em um sensor inteligente, usando os mesmos 3 fios antigos.</p>
-          <ul class="proto-list"><li>AS-i</li><li>IO-Link</li></ul>
+          <h3>AS-i (IEC 62026-2) &amp; IO-Link</h3>
+          <span class="tag green">Base da Pirâmide · ≤ 5 ms</span>
+          <p>A rede <strong>AS-i</strong> substitui chicotes paralelos levando <strong>dados + alimentação (24–30,5 V CC)</strong> em um <strong>cabo perfilado amarelo</strong> assimétrico (<em>poka-yoke</em>, conexão por perfuração <em>vampire piercing</em>). Um <strong>cabo preto</strong> fornece 24 V CC auxiliar para atuadores de maior potência.</p>
+          <p>Usa modulação <strong>APM</strong> (derivada de Manchester), suporta <strong>31 escravos padrão</strong> (ciclo ≤ 5 ms) ou <strong>62 estendidos</strong> (v2.1/v3.0, grupos A/B, 10 ms) em topologia livre até 100 m (300–500 m com repetidores). Já o <strong>IO-Link</strong> traz diagnósticos digitais usando os mesmos 3 fios tradicionais.</p>
+          <ul class="proto-list"><li>AS-i</li><li>APM</li><li>Cabo Amarelo/Preto</li><li>IO-Link</li></ul>
         </article>
 
         <article class="card">
-          <div class="icon amber">🛢️</div>
-          <h3>Processos Perigosos e Explosivos</h3>
-          <span class="tag amber">Segurança Intrínseca</span>
-          <p>HART e Profibus PA limitam muito a voltagem e a corrente do cabo.</p>
-          <p>Assim, mesmo que o cabo seja cortado no meio de uma plataforma de petróleo, ele não tem energia suficiente para gerar uma faísca.</p>
-          <ul class="proto-list"><li>HART</li><li>Profibus PA</li></ul>
+          <div class="icon amber">🔗</div>
+          <h3>Fieldbus Clássico &amp; Áreas Explosivas</h3>
+          <span class="tag amber">Barramento &amp; Segurança Intrínseca</span>
+          <p><strong>Profibus DP</strong>, <strong>DeviceNet</strong> e <strong>CC-Link</strong> (dominante na Ásia em máquinas Mitsubishi e Omron) organizam o acesso ao meio sem colisões.</p>
+          <p>Para áreas classificadas (petróleo, química), <strong>HART</strong> e <strong>Profibus PA</strong> aplicam <strong>Segurança Intrínseca</strong>, limitando tensão e corrente para que nem um corte no cabo gere faísca.</p>
+          <ul class="proto-list"><li>Profibus DP/PA</li><li>DeviceNet</li><li>CC-Link</li><li>HART</li></ul>
         </article>
 
       </div>
 
-      <h2 class="section-title" style="margin-top:3rem">O Topo: Indústria 4.0</h2>
-      <p class="section-sub">Aqui não há cabos próprios: são protocolos de software que ligam a fábrica ao mundo da TI e à nuvem.</p>
+      <h2 class="section-title mt-3">O Topo: Indústria 4.0</h2>
+      <p class="section-sub">Protocolos de software independentes de cabo próprio que conectam CLPs e gateways de fábrica aos sistemas de TI e à nuvem.</p>
       <div class="grid grid-2">
         <article class="card">
           <div class="icon">🌐</div>
           <h3>OPC UA</h3>
-          <span class="tag">O "tradutor do Google"</span>
-          <p>Faz equipamentos chineses, alemães e americanos conversarem na mesma linguagem com o sistema de TI.</p>
+          <span class="tag">Interoperabilidade</span>
+          <p>Atua como tradutor universal seguro, permitindo que máquinas de fabricantes distintos conversem em um modelo unificado com ERPs e sistemas SCADA.</p>
         </article>
         <article class="card">
           <div class="icon green">☁️</div>
           <h3>MQTT</h3>
-          <span class="tag green">Protocolo de postagem leve</span>
-          <p>Usado para enviar pequenos dados da fábrica direto para um servidor em nuvem na internet.</p>
+          <span class="tag green">Publish / Subscribe leve</span>
+          <p>Ideal para telemetria industrial (IIoT), publicando pequenos pacotes de estado e medições diretamente para brokers em nuvem.</p>
         </article>
       </div>
 
+      <h2 class="section-title mt-3">Síntese Comparativa das Tecnologias</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Critério</th>
+              <th>Redes TI (Ethernet / TCP/IP)</th>
+              <th>Modbus RTU (RS-485)</th>
+              <th>Rede AS-i (IEC 62026-2)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nível da Pirâmide</td>
+              <td>Gestão, Supervisão (SCADA) e Controle</td>
+              <td>Controle e Campo (inversores, medidores, CLPs)</td>
+              <td>Chão de Fábrica (sensores e atuadores discretos)</td>
+            </tr>
+            <tr>
+              <td>Determinismo</td>
+              <td>Não determinístico (padrão) / Alta largura de banda</td>
+              <td>Determinístico por polling sequencial</td>
+              <td>Altamente determinístico (ciclo fixo ≤ 5 ms)</td>
+            </tr>
+            <tr>
+              <td>Meio Físico</td>
+              <td>Par trançado (Cat 5e/6/6A) ou Fibra Óptica</td>
+              <td>Par trançado blindado (RS-485 diferencial, 120 Ω)</td>
+              <td>Cabo perfilado amarelo 2 fios (dados + 30 V CC)</td>
+            </tr>
+            <tr>
+              <td>Capacidade de Nós</td>
+              <td>Praticamente ilimitada (switches e roteadores)</td>
+              <td>Até 247 escravos por segmento (32 cargas sem repetidor)</td>
+              <td>31 escravos padrão ou 62 escravos estendidos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="callout">
-        <strong>Dica prática:</strong> quer simular um telegrama real do protocolo <strong>AS-i</strong> (14 bits do Mestre / 7 bits do Escravo) e o bit de paridade par? Acesse a aba <a href="conversao.html">Conversão</a> ou leia a teoria em <a href="explicacoes.html">Explicações</a>.
+        <strong>Prática imediata:</strong> simule agora um quadro real no <a href="conversao.html#tab-modbus">Simulador Modbus RTU &amp; CRC-16</a> ou monte telegramas de 14/7 bits no <a href="conversao.html#tab-asi">Simulador AS-i</a>. Para a teoria detalhada, acesse <a href="explicacoes.html#exp-modbus">Explicações Modbus</a> e <a href="explicacoes.html#exp-asi">Explicações AS-i</a>.
       </div>
     </div>
   </section>
@@ -115,7 +155,7 @@
     <div class="footer-grid">
       <div>
         <h4>Redes &amp; Indústria</h4>
-        <p>Base de conhecimento sobre infraestrutura de redes locais, protocolos industriais, sub-redes e comunicação AS-i.</p>
+        <p>Base de conhecimento sobre redes locais (OSI/TCP-IP), protocolos industriais (Modbus RTU, AS-i, Ethernet Industrial), sub-redes e CRC-16.</p>
       </div>
       <div>
         <h4>Fundamentos</h4>
@@ -136,14 +176,15 @@
         <h4>Prática &amp; Teoria</h4>
         <ul>
           <li><a href="conversao.html">Conversão &amp; Simuladores</a></li>
+          <li><a href="conversao.html#tab-modbus">Simulador Modbus &amp; CRC-16</a></li>
           <li><a href="explicacoes.html">Explicações Passo a Passo</a></li>
         </ul>
       </div>
     </div>
-    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação</div>
+    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação Industrial</div>
   </div>
 </footer>
-<script src="../js/main.js"></script>
+<script src="../js/main.js" defer></script>
 
 </body>
 </html>

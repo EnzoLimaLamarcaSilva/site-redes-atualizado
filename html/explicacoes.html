@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Explicações Técnicas | Redes &amp; Indústria</title>
-  <meta name="description" content="Explicações passo a passo: Tabela Mágica dos 8 Bits, Notação CIDR, Operação AND, Protocolo AS-i (14 e 7 bits) e Lógica XOR.">
+  <title>Explicações Técnicas | Redes & Indústria</title>
+  <meta name="description" content="Explicações passo a passo: Tabela dos 8 bits, CIDR/AND, rede AS-i (APM e XOR) e protocolo Modbus RTU (RS-485 e CRC-16).">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -12,10 +12,10 @@
 <header class="site-header">
   <div class="container nav">
     <a href="../index.html" class="brand">
-      <span class="brand-logo">⚡</span>
+      <span class="brand-logo" aria-hidden="true">⚡</span>
       <span>Redes &amp; Indústria<small>Base de Conhecimento</small></span>
     </a>
-    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu de navegação">
     <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
     <ul class="nav-links">
       <li><a href="../index.html">Início</a></li>
@@ -25,7 +25,7 @@
       <li><a href="redes-escritorio.html">Escritório</a></li>
       <li><a href="redes-industriais.html">Chão de Fábrica</a></li>
       <li><a href="conversao.html">Conversão</a></li>
-      <li><a href="explicacoes.html" class="active">Explicações</a></li>
+      <li><a href="explicacoes.html" class="active" aria-current="page">Explicações</a></li>
     </ul>
   </div>
 </header>
@@ -34,21 +34,22 @@
   <section class="page-hero">
     <div class="container">
       <div class="breadcrumb"><a href="../index.html">Início</a> / Explicações</div>
-      <h1>Explicações: Binário, Sub-redes (CIDR) &amp; Protocolo AS-i</h1>
-      <p>Guia didático reunindo a lógica matemática de endereçamento IP e o funcionamento bit a bit da comunicação industrial Mestre-Escravo AS-i.</p>
+      <h1>Explicações: Binário, CIDR, AS-i &amp; Modbus RTU</h1>
+      <p>Guia didático completo reunindo matemática de sub-redes IP, arquitetura AS-i com modulação APM/XOR e decodificação de quadros Modbus RTU com CRC-16.</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <div class="subnav-tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="exp-binario" role="tab">Parte 1: Bases, CIDR &amp; Operação AND</button>
-        <button type="button" class="tab-btn" data-tab="exp-asi" role="tab">Parte 2: Telegramas AS-i &amp; Lógica XOR</button>
+      <div class="subnav-tabs" role="tablist" aria-label="Partes das explicações">
+        <button type="button" class="tab-btn active" id="btn-exp-binario" data-tab="exp-binario" role="tab" aria-selected="true" aria-controls="exp-binario">Parte 1: Bases, CIDR &amp; AND</button>
+        <button type="button" class="tab-btn" id="btn-exp-asi" data-tab="exp-asi" role="tab" aria-selected="false" aria-controls="exp-asi">Parte 2: Rede AS-i, APM &amp; XOR</button>
+        <button type="button" class="tab-btn" id="btn-exp-modbus" data-tab="exp-modbus" role="tab" aria-selected="false" aria-controls="exp-modbus">Parte 3: Modbus RTU, RS-485 &amp; CRC-16</button>
       </div>
 
       <!-- PARTE 1: BINÁRIO, HEXADECIMAL, CIDR E AND -->
-      <div id="exp-binario" class="tab-panel active">
-        <div class="card static-card" style="margin-bottom:1.5rem;">
+      <div id="exp-binario" class="tab-panel active" role="tabpanel" aria-labelledby="btn-exp-binario">
+        <div class="card static-card mb-2">
           <span class="tag">Fundamentos de Octeto</span>
           <h3>A Tabela Mágica dos 8 Bits</h3>
           <p>Cada posição dentro de um octeto IPv4 possui um valor fixo que dobra da direita para a esquerda. Somando todos os valores (<code>128 + 64 + 32 + 16 + 8 + 4 + 2 + 1</code>), o total é <strong>255</strong> — por isso os números de um IP vão de <strong>0 a 255</strong>.</p>
@@ -80,7 +81,7 @@
         </div>
 
         <h2 class="section-title">As 5 Regras de Conversão de Bases</h2>
-        <div class="grid grid-2" style="margin-bottom:1.8rem;">
+        <div class="grid grid-2 mb-2">
           <article class="card">
             <span class="tag">Regra 1</span>
             <h3>Binário → Decimal</h3>
@@ -114,7 +115,7 @@
         <div class="card static-card">
           <p>Na notação <strong>192.168.70.15/24</strong>, o <code>/24</code> indica 24 bits <code>1</code> na máscara (<code>255.255.255.0</code>) e 8 bits <code>0</code>. O computador cruza IP e Máscara usando a operação lógica <strong>AND (E)</strong>: o resultado só é <code>1</code> quando ambos os bits são <code>1</code>.</p>
 
-          <div class="table-wrap" style="margin:1rem 0;">
+          <div class="table-wrap my-1">
             <table>
               <thead><tr><th>Elemento</th><th>1º Octeto</th><th>2º Octeto</th><th>3º Octeto</th><th>4º Octeto</th></tr></thead>
               <tbody>
@@ -126,100 +127,221 @@
             </table>
           </div>
 
-          <ul class="pros-cons" style="margin-bottom:1.2rem;">
-            <li><strong>Onde a máscara é 1:</strong> o IP é copiado (define o "nome da rua" ou a <em>Rede</em>).</li>
-            <li><strong>Onde a máscara é 0:</strong> tudo vira zero (define o "número da casa" ou o <em>Dispositivo</em>).</li>
+          <ul class="pros-cons mb-1">
+            <li><strong>Onde a máscara é 1:</strong> o IP é copiado (define a porção de <em>Rede</em>).</li>
+            <li><strong>Onde a máscara é 0:</strong> tudo vira zero (define a porção de <em>Host / Dispositivo</em>).</li>
+            <li><strong>Evolução para IPv6:</strong> usa <strong>128 bits</strong> em notação hexadecimal, superando o limite do IPv4 (32 bits), eliminando NAT e simplificando a autoconfiguração.</li>
           </ul>
 
           <div class="grid grid-2">
-            <div class="callout info" style="margin:0;">
+            <div class="callout info m-0">
               <strong>Máscara /24 (8 bits zero):</strong><br>
               2⁸ − 2 = 256 − 2 = <strong>254 dispositivos válidos</strong> (<code>192.168.70.1</code> até <code>192.168.70.254</code>). Reservados: Rede (<code>.0</code>) e Broadcast (<code>.255</code>).
             </div>
-            <div class="callout" style="margin:0;">
+            <div class="callout m-0">
               <strong>Máscara Quebrada /26 (6 bits zero):</strong><br>
               Último octeto <code>11000000</code> = 128 + 64 = <strong>192</strong> (<code>255.255.255.192</code>).<br>
               2⁶ − 2 = 64 − 2 = <strong>62 dispositivos válidos</strong>.
             </div>
           </div>
+
+          <div class="mt-1">
+            <a href="conversao.html#tab-ip" class="btn sm primary">Testar na Calculadora IPv4/CIDR →</a>
+          </div>
         </div>
       </div>
 
-      <!-- PARTE 2: PROTOCOLO AS-I & XOR -->
-      <div id="exp-asi" class="tab-panel">
-        <div class="card static-card" style="margin-bottom:1.5rem;">
-          <span class="tag amber">Comunicação Cíclica Mestre-Escravo (Data Exchange)</span>
-          <h3>Estrutura dos Telegramas do Protocolo AS-i</h3>
-          <p>Na rede AS-i, o <strong>Mestre (Controller Master)</strong> chama sequencialmente cada escravo (<code>To Slave 1</code> → <code>Slave 1</code>, <code>To Slave 2</code> → <code>Slave 2</code> ... até <code>Slave 31</code>) e reinicia o ciclo sem colisões.</p>
+      <!-- PARTE 2: PROTOCOLO AS-I, APM & XOR -->
+      <div id="exp-asi" class="tab-panel" role="tabpanel" aria-labelledby="btn-exp-asi" hidden>
+        <div class="card static-card mb-2">
+          <span class="tag amber">IEC 62026-2 · Camada Física, APM &amp; Data Exchange</span>
+          <h3>Arquitetura, Cabo Perfilado e Codificação APM do AS-i</h3>
+          <p>Na rede AS-i (<em>Actuator-Sensor Interface</em>), um <strong>Mestre Único</strong> interroga ciclicamente até <strong>31 escravos padrão</strong> (ciclo máximo de <strong>5 ms</strong>) ou <strong>62 escravos estendidos</strong> (v2.1/v3.0, grupos A e B, ciclo de <strong>10 ms</strong>), transportando dados e <strong>24–30,5 V CC</strong> no mesmo par de fios.</p>
 
-          <div class="grid grid-2" style="margin-top:1rem;">
+          <div class="grid grid-2 mt-1">
             <div class="step-box">
-              <strong class="hl-amber">Pedido do Mestre (14 bits):</strong>
+              <strong class="hl-amber">Meio Físico &amp; Cabeamento:</strong>
+              <ul>
+                <li><strong>Cabo Amarelo:</strong> geometria trapezoidal assimétrica (<em>poka-yoke</em> contra inversão de polaridade) e conexão por perfuração de isolante (<em>vampire piercing</em>).</li>
+                <li><strong>Cabo Preto:</strong> fonte auxiliar de 24 V CC isolada para atuadores de maior potência (solenoides, contatores).</li>
+                <li><strong>Topologia Livre:</strong> barramento, estrela, árvore ou anel sem terminadores até <strong>100 m</strong> (300–500 m com repetidores).</li>
+              </ul>
+            </div>
+            <div class="step-box">
+              <strong class="hl-cyan">Codificação Física APM (Alternating Pulse Modulation):</strong>
+              <ol>
+                <li>A sequência binária é primeiro convertida em <strong>código Manchester</strong>.</li>
+                <li>Cada transição gera um pulso de corrente alternado (positivo/negativo) no barramento.</li>
+                <li>Pela indutância da fonte desacoplada, vira pulsos quase senoidais sobrepostos aos 30 V CC — sem componente DC nos dados, com auto-sincronismo e baixa EMI.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="grid grid-2 mt-1">
+            <div class="step-box">
+              <strong class="hl-amber">Chamada do Mestre (14 bits):</strong>
               <ul>
                 <li><strong>ST (1 bit):</strong> Start bit = <code>0</code></li>
-                <li><strong>SB (1 bit):</strong> Control Bit (<code>0</code>: dado ou parâmetro | <code>1</code>: comando)</li>
-                <li><strong>A4..A0 (5 bits):</strong> Endereço do escravo (0 a 31 em binário)</li>
-                <li><strong>I4..I0 (5 bits):</strong> Informação a ser transferida (5 bits)</li>
-                <li><strong>PB (1 bit):</strong> Bit de Paridade Par</li>
-                <li><strong>EB (1 bit):</strong> Bit final (End bit) = <code>1</code></li>
-                <li><strong>Pausa do Mestre:</strong> <code>3..10</code> períodos</li>
+                <li><strong>CB (1 bit):</strong> Control Bit (<code>0</code>: dados/parâmetro | <code>1</code>: comando)</li>
+                <li><strong>A4..A0 (5 bits):</strong> Endereço do escravo (0 a 31)</li>
+                <li><strong>I4..I0 (5 bits):</strong> Informação / Saídas</li>
+                <li><strong>PB (1 bit):</strong> Paridade Par · <strong>EB (1 bit):</strong> End = <code>1</code></li>
+                <li><strong>Pausa do Mestre:</strong> <code>3..10</code> tempos de bit</li>
               </ul>
             </div>
             <div class="step-box">
               <strong class="hl-cyan">Resposta do Escravo (7 bits):</strong>
               <ul>
                 <li><strong>ST (1 bit):</strong> Start bit = <code>0</code></li>
-                <li><strong>I3..I0 (4 bits):</strong> Estado das entradas/sensores (<code>IN1</code> a <code>IN4</code>)</li>
+                <li><strong>I3..I0 (4 bits):</strong> Estado das 4 entradas/sensores (<code>IN1</code> a <code>IN4</code>)</li>
                 <li><strong>PB (1 bit):</strong> Bit de Paridade Par</li>
-                <li><strong>EB (1 bit):</strong> Bit final (End bit) = <code>1</code></li>
-                <li><strong>Pausa do Escravo:</strong> <code>1..2</code> períodos</li>
+                <li><strong>EB (1 bit):</strong> End bit = <code>1</code></li>
+                <li><strong>Pausa do Escravo:</strong> <code>1..2</code> tempos de bit</li>
               </ul>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-2" style="margin-bottom:1.5rem;">
+        <div class="grid grid-2 mb-2">
           <div class="card static-card">
             <span class="tag green">Porta Lógica XOR (OU Exclusivo)</span>
-            <h3>Regra da Paridade Par (PB) &amp; Simulador XOR</h3>
-            <p>A soma final de todos os bits do tipo <code>1</code> no quadro deve ser <strong>par</strong>. Exemplo: se houver 3 bits <code>1</code>, acrescenta-se <code>PB = 1</code> para totalizar 4 bits <code>1</code>.</p>
+            <h3>Regra da Paridade Par (PB) &amp; Playground XOR</h3>
+            <p>A soma total de bits <code>1</code> no quadro deve ser <strong>par</strong>. Se houver 3 bits <code>1</code>, o transmissor define <code>PB = 1</code> para totalizar 4 bits <code>1</code>.</p>
 
-            <div class="table-wrap" style="margin-top:.8rem;">
-              <table style="min-width:100%;">
-                <thead><tr><th>A</th><th>+</th><th>B</th><th>S (Saída XOR)</th></tr></thead>
+            <div class="table-wrap mt-1">
+              <table class="compact">
+                <thead><tr><th>A</th><th>⊕</th><th>B</th><th>S (Saída XOR)</th></tr></thead>
                 <tbody>
-                  <tr><td>0</td><td>+</td><td>0</td><td><strong>0</strong></td></tr>
-                  <tr><td>0</td><td>+</td><td>1</td><td><strong>1</strong></td></tr>
-                  <tr><td>1</td><td>+</td><td>0</td><td><strong>1</strong></td></tr>
-                  <tr><td>1</td><td>+</td><td>1</td><td><strong>0</strong></td></tr>
+                  <tr><td>0</td><td>⊕</td><td>0</td><td><strong>0</strong></td></tr>
+                  <tr><td>0</td><td>⊕</td><td>1</td><td><strong>1</strong></td></tr>
+                  <tr><td>1</td><td>⊕</td><td>0</td><td><strong>1</strong></td></tr>
+                  <tr><td>1</td><td>⊕</td><td>1</td><td><strong>0</strong></td></tr>
                 </tbody>
               </table>
             </div>
 
             <div class="xor-playground">
-              <button type="button" id="xor-a" class="btn sm active-pill">A = 0</button>
+              <button type="button" id="xor-a" class="btn sm" aria-pressed="false">A = 0</button>
               <span class="xor-op">⊕</span>
-              <button type="button" id="xor-b" class="btn sm active-pill">B = 0</button>
+              <button type="button" id="xor-b" class="btn sm" aria-pressed="false">B = 0</button>
               <span class="xor-op">=</span>
               <span id="xor-out" class="xor-result">S = 0</span>
             </div>
           </div>
 
           <div class="card static-card">
-            <span class="tag">Atividade Prática · SIEMENS ZU. NR. 23001 S0.0</span>
-            <h3>Os 4 Estudos de Caso do PDF</h3>
+            <span class="tag">Estudos de Caso · SIEMENS &amp; Relatório</span>
+            <h3>Inspeção dos Telegramas AS-i</h3>
             <p>Clique nos casos abaixo para inspecionar o pedido de 14 bits e a resposta de 7 bits:</p>
-            <div class="preset-row" style="margin-bottom:1rem;">
+            <div class="preset-row mb-1">
               <button type="button" class="btn sm active-pill" data-exp-case="0">Caso 1 (End. 20)</button>
               <button type="button" class="btn sm" data-exp-case="1">Caso 2 (End. 11)</button>
               <button type="button" class="btn sm" data-exp-case="2">Caso 3 (End. 11)</button>
               <button type="button" class="btn sm" data-exp-case="3">Caso 4 (End. 11)</button>
+              <button type="button" class="btn sm" data-exp-case="4">Caso 5 (End. 3)</button>
             </div>
             <div id="exp-case-viewer" class="step-box"></div>
-            <div style="margin-top:1rem;">
-              <a href="conversao.html" class="btn sm primary">Testar no Simulador Interativo →</a>
+            <div class="mt-1">
+              <a href="conversao.html#tab-asi" class="btn sm primary">Testar no Simulador AS-i →</a>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- PARTE 3: PROTOCOLO MODBUS RTU, RS-485 & CRC-16 -->
+      <div id="exp-modbus" class="tab-panel" role="tabpanel" aria-labelledby="btn-exp-modbus" hidden>
+        <div class="card static-card mb-2">
+          <span class="tag purple">Modbus RTU · EIA/TIA-485 · MAX485</span>
+          <h3>Arquitetura Mestre-Escravo e Camada Física RS-485</h3>
+          <p>Criado pela Modicon em 1979, o <strong>Modbus RTU</strong> opera em modo <strong>half-duplex</strong> com 1 Mestre e até <strong>247 escravos</strong> (endereços <code>1–247</code>; endereço <code>0</code> é broadcast sem resposta e <code>248–255</code> são reservados). Nenhum escravo fala espontaneamente.</p>
+
+          <div class="table-wrap my-1">
+            <table>
+              <thead><tr><th>Parâmetro Técnico</th><th>Especificação RS-485 (Modbus RTU)</th></tr></thead>
+              <tbody>
+                <tr><td>Topologia</td><td>Barramento linear (<em>Daisy-Chain</em>) com derivações curtas (<em>stubs</em>)</td></tr>
+                <tr><td>Comprimento Máximo</td><td>Até 1.200 metros (em taxas mais baixas, como 9.600 bps)</td></tr>
+                <tr><td>Taxa de Transmissão</td><td>Tipicamente 9.600 ou 19.200 bps (faixa de 1.200 até 115.200 bps)</td></tr>
+                <tr><td>Sinal Diferencial</td><td>Linhas <code>A (D−)</code> e <code>B (D+)</code>; diferença mínima de ±200 mV (modo comum −7 V a +12 V)</td></tr>
+                <tr><td>Terminação de Linha</td><td>Resistores de <strong>120 Ω</strong> exclusivamente nas duas extremidades para evitar reflexão de sinal</td></tr>
+                <tr><td>Transceptor (MAX485)</td><td>Converte TTL/UART em RS-485; pinos <code>DE</code> e <code>/RE</code> interligados alternam transmissão e recepção</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mb-2">
+          <div class="card static-card">
+            <span class="tag amber">Delimitação Temporal</span>
+            <h3>Estrutura do Quadro Modbus RTU</h3>
+            <p>Não há caracteres especiais de início/fim: o quadro é delimitado por silêncio de <strong>≥ 3,5T</strong> antes e depois, e o intervalo entre bytes consecutivos não pode exceder <strong>1,5T</strong>.</p>
+            <div class="table-wrap mt-1">
+              <table class="compact">
+                <thead><tr><th>Campo</th><th>Tamanho</th><th>Função</th></tr></thead>
+                <tbody>
+                  <tr><td>Silêncio Inicial</td><td>≥ 3,5T</td><td>Marca início de nova transmissão</td></tr>
+                  <tr><td>Slave ID</td><td>1 Byte</td><td>0x01–0xF7 (unicast) ou 0x00 (broadcast)</td></tr>
+                  <tr><td>Código de Função</td><td>1 Byte</td><td>Operação de leitura ou escrita</td></tr>
+                  <tr><td>Dados (Payload)</td><td>0–252 Bytes</td><td>Endereços, quantidades ou valores</td></tr>
+                  <tr><td>CRC-16</td><td>2 Bytes</td><td>Polinômio 0xA001 (Little-Endian: Lo → Hi)</td></tr>
+                  <tr><td>Silêncio Final</td><td>≥ 3,5T</td><td>Encerra o quadro e libera o barramento</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card static-card">
+            <span class="tag green">Modelo de Memória</span>
+            <h3>Tabelas e Códigos de Função</h3>
+            <p>A memória do escravo divide-se em 4 tabelas. Em caso de erro lógico, o escravo soma <code>0x80</code> à função (ex.: <code>0x03 → 0x83</code>) e devolve o código de exceção (<code>0x01</code> Função Ilegal, <code>0x02</code> Endereço Ilegal, <code>0x03</code> Valor Ilegal).</p>
+            <div class="table-wrap mt-1">
+              <table class="compact">
+                <thead><tr><th>Tabela</th><th>Tipo / Acesso</th><th>Funções</th></tr></thead>
+                <tbody>
+                  <tr><td>Discrete Inputs</td><td>1 bit · RO</td><td><code>0x02</code> Read</td></tr>
+                  <tr><td>Coils (Bobinas)</td><td>1 bit · RW</td><td><code>0x01</code> Read · <code>0x05</code>/<code>0x0F</code> Write</td></tr>
+                  <tr><td>Input Registers</td><td>16 bits · RO</td><td><code>0x04</code> Read</td></tr>
+                  <tr><td>Holding Registers</td><td>16 bits · RW</td><td><code>0x03</code> Read · <code>0x06</code>/<code>0x10</code> Write</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card static-card mb-2">
+          <span class="tag">Comparativo de Variantes</span>
+          <h3>Modbus RTU vs. Modbus ASCII vs. Modbus TCP</h3>
+          <div class="table-wrap mt-1">
+            <table>
+              <thead><tr><th>Característica</th><th>Modbus RTU</th><th>Modbus ASCII</th><th>Modbus TCP</th></tr></thead>
+              <tbody>
+                <tr><td>Meio Físico</td><td>Serial (RS-485 / RS-232)</td><td>Serial (RS-485 / RS-232)</td><td>Ethernet (TCP/IP, Porta 502)</td></tr>
+                <tr><td>Codificação</td><td>Binária pura (1 byte = 8 bits)</td><td>ASCII legível (1 byte = 2 chars hex)</td><td>Binária encapsulada em TCP/IP</td></tr>
+                <tr><td>Delimitação</td><td>Tempo de silêncio (≥ 3,5T)</td><td>Início ':' (0x3A) e fim CR/LF</td><td>Cabeçalho MBAP (7 bytes)</td></tr>
+                <tr><td>Controle de Erros</td><td>CRC-16 (2 bytes)</td><td>LRC (1 byte)</td><td>FCS Ethernet e checksum TCP</td></tr>
+                <tr><td>Eficiência</td><td>Alta densidade; dominante em serial</td><td>Dobro de bytes; tolera atrasos</td><td>Alta velocidade e roteável</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card static-card">
+          <span class="tag purple">Estudo Prático · Função 0x03 &amp; CRC-16</span>
+          <h3>Decodificação Byte a Byte &amp; Algoritmo CRC-16</h3>
+          <p>Alterne entre a requisição, a resposta normal e o quadro de exceção para analisar cada byte trafegado no barramento RS-485:</p>
+
+          <div class="preset-row mb-1">
+            <button type="button" class="btn sm active-pill" data-mb-exp="0">Requisição 0x03</button>
+            <button type="button" class="btn sm" data-mb-exp="1">Resposta Normal</button>
+            <button type="button" class="btn sm" data-mb-exp="2">Exceção 0x83</button>
+          </div>
+          <div id="exp-modbus-viewer" class="step-box"></div>
+
+          <div class="callout info">
+            <strong>Algoritmo do CRC-16 (Modbus):</strong> inicializa-se um registrador de 16 bits com <code>0xFFFF</code>. Para cada byte do quadro, faz-se XOR com o byte menos significativo e executam-se 8 deslocamentos à direita (<em>shift right</em>). Sempre que o bit menos significativo (LSB) deslocado for <code>1</code>, aplica-se XOR com o polinômio reverso <code>0xA001</code>. Ao final, anexa-se em <strong>Little-Endian</strong> (byte menos significativo primeiro).
+          </div>
+
+          <a href="conversao.html#tab-modbus" class="btn sm primary">Testar no Simulador Modbus RTU &amp; CRC-16 →</a>
         </div>
       </div>
 
@@ -237,7 +359,7 @@
     <div class="footer-grid">
       <div>
         <h4>Redes &amp; Indústria</h4>
-        <p>Base de conhecimento sobre infraestrutura de redes locais, protocolos industriais, sub-redes e comunicação AS-i.</p>
+        <p>Base de conhecimento sobre redes locais (OSI/TCP-IP), protocolos industriais (Modbus RTU, AS-i, Ethernet Industrial), sub-redes e CRC-16.</p>
       </div>
       <div>
         <h4>Fundamentos</h4>
@@ -258,15 +380,16 @@
         <h4>Prática &amp; Teoria</h4>
         <ul>
           <li><a href="conversao.html">Conversão &amp; Simuladores</a></li>
+          <li><a href="conversao.html#tab-modbus">Simulador Modbus &amp; CRC-16</a></li>
           <li><a href="explicacoes.html">Explicações Passo a Passo</a></li>
         </ul>
       </div>
     </div>
-    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação</div>
+    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação Industrial</div>
   </div>
 </footer>
-<script src="../js/main.js"></script>
-<script src="../js/explicacoes.js"></script>
+<script src="../js/main.js" defer></script>
+<script src="../js/explicacoes.js" defer></script>
 
 </body>
 </html>

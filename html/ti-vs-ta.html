@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TI vs. TA (IT/OT) | Redes &amp; Indústria</title>
-  <meta name="description" content="A diferença entre Tecnologia da Informação e Tecnologia da Automação.">
+  <title>TI vs. TA (IT/OT) | Redes & Indústria</title>
+  <meta name="description" content="A diferença entre Tecnologia da Informação (TI) e Tecnologia da Automação (TA) em arquitetura, determinismo e ambiente físico.">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -12,14 +12,14 @@
 <header class="site-header">
   <div class="container nav">
     <a href="../index.html" class="brand">
-      <span class="brand-logo">⚡</span>
+      <span class="brand-logo" aria-hidden="true">⚡</span>
       <span>Redes &amp; Indústria<small>Base de Conhecimento</small></span>
     </a>
-    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu de navegação">
     <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
     <ul class="nav-links">
       <li><a href="../index.html">Início</a></li>
-      <li><a href="ti-vs-ta.html" class="active">TI vs. TA</a></li>
+      <li><a href="ti-vs-ta.html" class="active" aria-current="page">TI vs. TA</a></li>
       <li><a href="topologias.html">Topologias</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="redes-escritorio.html">Escritório</a></li>
@@ -35,7 +35,7 @@
     <div class="container">
       <div class="breadcrumb"><a href="../index.html">Início</a> / TI vs. TA</div>
       <h1>O Grande Paradigma: TI vs. TA</h1>
-      <p>Para compreender as redes, é essencial separar os dois mundos que a Indústria 4.0 está tentando unir.</p>
+      <p>Para compreender as redes modernas, é essencial separar os dois mundos que a Indústria 4.0 integra: o ambiente corporativo e o chão de fábrica.</p>
     </div>
   </section>
 
@@ -45,32 +45,33 @@
         <article class="card ti">
           <span class="big-label">TI · Tecnologia da Informação</span>
           <h3>Corporativo</h3>
-          <p>O mundo dos escritórios. Foco em <strong>volume de dados</strong> e <strong>flexibilidade</strong> (vídeos, ERPs, e-mails).</p>
-          <p>Opera por <strong>"melhor esforço"</strong>: se um pacote de dados atrasar 1 segundo, ninguém nota.</p>
-          <span class="tag">Ethernet clássica</span><span class="tag">Wi-Fi</span>
+          <p>O mundo dos escritórios e data centers. Projetado para transportar grandes volumes de dados priorizando <strong>largura de banda</strong>, <strong>escalabilidade</strong> e <strong>integridade</strong> através de arquiteturas em camadas (OSI e TCP/IP).</p>
+          <p>Opera por <strong>"melhor esforço"</strong>: se um pacote atrasar 1 segundo ou precisar ser retransmitido pelo TCP, ninguém nota.</p>
+          <span class="tag">Ethernet (IEEE 802.3)</span><span class="tag">TCP/IP</span><span class="tag">Wi-Fi</span>
         </article>
         <article class="card ta">
           <span class="big-label">TA · Tecnologia da Automação</span>
           <h3>Chão de Fábrica</h3>
-          <p>O mundo físico. Foco absoluto em <strong>disponibilidade</strong> e <strong>determinismo</strong>.</p>
-          <p>Se o comando de "Parada" atrasar 50 milissegundos, um braço robótico pode destruir uma esteira.</p>
-          <span class="tag amber">Profinet</span><span class="tag amber">EtherCAT</span>
+          <p>O mundo físico de CLPs, inversores, sensores e atuadores. Foco absoluto em <strong>disponibilidade</strong>, <strong>imunidade a ruído</strong> e <strong>determinismo</strong>.</p>
+          <p>Se um comando de "Parada" atrasar 50 milissegundos, um braço robótico pode danificar uma esteira. Protocolos como o AS-i garantem ciclos fixos de até <strong>5 ms</strong>.</p>
+          <span class="tag amber">Modbus RTU</span><span class="tag amber">AS-i</span><span class="tag amber">Profinet</span><span class="tag amber">EtherCAT</span>
         </article>
       </div>
 
       <div class="callout">
-        <strong>Em uma frase:</strong> a TI quer mover muitos dados com flexibilidade; a TA quer garantir que o dado certo chegue no tempo certo, sempre.
+        <strong>Em uma frase:</strong> a TI quer mover muitos dados com flexibilidade e escalabilidade; a TA quer garantir que o dado certo chegue no tempo certo, sempre.
       </div>
 
-      <h2 class="section-title" style="margin-top:2.5rem">Comparativo rápido</h2>
+      <h2 class="section-title mt-3">Comparativo rápido</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Critério</th><th>TI (Escritório)</th><th>TA (Fábrica)</th></tr></thead>
+          <thead><tr><th>Critério</th><th>TI (Escritório)</th><th>TA (Chão de Fábrica)</th></tr></thead>
           <tbody>
-            <tr><td>Foco</td><td>Volume de dados e flexibilidade</td><td>Disponibilidade e determinismo</td></tr>
-            <tr><td>Entrega dos dados</td><td>Melhor esforço</td><td>Tempo garantido</td></tr>
-            <tr><td>Tolerância a atraso</td><td>Alta (1 segundo passa despercebido)</td><td>Quase nula (50 ms podem causar dano)</td></tr>
-            <tr><td>Exemplos</td><td>Ethernet clássica, Wi-Fi</td><td>Profinet, EtherCAT</td></tr>
+            <tr><td>Foco principal</td><td>Volume de dados, largura de banda e escalabilidade</td><td>Disponibilidade, robustez elétrica e determinismo</td></tr>
+            <tr><td>Entrega dos dados</td><td>Melhor esforço (retransmissão via TCP)</td><td>Tempo garantido (polling cíclico ou tempo real)</td></tr>
+            <tr><td>Tolerância a atraso</td><td>Alta (1 segundo passa despercebido)</td><td>Quase nula (atrasos de 50 ms podem causar falhas)</td></tr>
+            <tr><td>Ambiente físico</td><td>Climatizado, baixo ruído eletromagnético</td><td>Calor, poeira, vibração e forte EMI de motores</td></tr>
+            <tr><td>Exemplos</td><td>Ethernet Cat 5e/6/6A, Wi-Fi, Fibra Óptica</td><td>Modbus RTU (RS-485), AS-i, Profinet, EtherCAT</td></tr>
           </tbody>
         </table>
       </div>
@@ -88,7 +89,7 @@
     <div class="footer-grid">
       <div>
         <h4>Redes &amp; Indústria</h4>
-        <p>Base de conhecimento sobre infraestrutura de redes locais, protocolos industriais, sub-redes e comunicação AS-i.</p>
+        <p>Base de conhecimento sobre redes locais (OSI/TCP-IP), protocolos industriais (Modbus RTU, AS-i, Ethernet Industrial), sub-redes e CRC-16.</p>
       </div>
       <div>
         <h4>Fundamentos</h4>
@@ -109,14 +110,15 @@
         <h4>Prática &amp; Teoria</h4>
         <ul>
           <li><a href="conversao.html">Conversão &amp; Simuladores</a></li>
+          <li><a href="conversao.html#tab-modbus">Simulador Modbus &amp; CRC-16</a></li>
           <li><a href="explicacoes.html">Explicações Passo a Passo</a></li>
         </ul>
       </div>
     </div>
-    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação</div>
+    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação Industrial</div>
   </div>
 </footer>
-<script src="../js/main.js"></script>
+<script src="../js/main.js" defer></script>
 
 </body>
 </html>

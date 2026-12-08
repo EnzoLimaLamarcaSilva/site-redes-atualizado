@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Topologias de Rede | Redes &amp; Indústria</title>
-  <meta name="description" content="Estrela, barramento, anel e malha: como os cabos de rede se organizam.">
+  <title>Topologias de Rede | Redes & Indústria</title>
+  <meta name="description" content="Estrela, barramento RS-485 com terminação de 120 Ω, anel, malha e topologia livre na rede AS-i.">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -12,15 +12,15 @@
 <header class="site-header">
   <div class="container nav">
     <a href="../index.html" class="brand">
-      <span class="brand-logo">⚡</span>
+      <span class="brand-logo" aria-hidden="true">⚡</span>
       <span>Redes &amp; Indústria<small>Base de Conhecimento</small></span>
     </a>
-    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu de navegação">
     <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
     <ul class="nav-links">
       <li><a href="../index.html">Início</a></li>
       <li><a href="ti-vs-ta.html">TI vs. TA</a></li>
-      <li><a href="topologias.html" class="active">Topologias</a></li>
+      <li><a href="topologias.html" class="active" aria-current="page">Topologias</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="redes-escritorio.html">Escritório</a></li>
       <li><a href="redes-industriais.html">Chão de Fábrica</a></li>
@@ -35,7 +35,7 @@
     <div class="container">
       <div class="breadcrumb"><a href="../index.html">Início</a> / Topologias</div>
       <h1>Como os cabos se organizam?</h1>
-      <p>A topologia define o desenho da rede. Ela influencia o custo do cabeamento e o que acontece quando um cabo rompe.</p>
+      <p>A topologia define o desenho físico e lógico da rede. Ela influencia o custo do cabeamento, a necessidade de terminação elétrica e o impacto de um rompimento.</p>
     </div>
   </section>
 
@@ -57,22 +57,28 @@
           </svg>
           <span class="tag">Comum em TI</span>
           <h3>Estrela</h3>
-          <p>Todos os computadores se ligam a um ponto central (Switch).</p>
-          <ul class="pros-cons"><li>Se um cabo romper, só aquele computador cai.</li></ul>
+          <p>Todos os dispositivos se ligam a um ponto central (Switch) com cabos dedicados.</p>
+          <ul class="pros-cons">
+            <li>Se um cabo romper, apenas aquele dispositivo cai.</li>
+            <li class="con">Exige maior metragem de cabeamento e depende do equipamento central.</li>
+          </ul>
         </article>
 
         <article class="card topo-card">
-          <svg viewBox="0 0 300 170" role="img" aria-label="Diagrama de topologia em barramento">
-            <line class="link" x1="20" y1="85" x2="280" y2="85"/>
-            <circle class="node" cx="50" cy="85" r="11"/><circle class="node" cx="115" cy="85" r="11"/>
-            <circle class="node" cx="180" cy="85" r="11"/><circle class="node" cx="245" cy="85" r="11"/>
+          <svg viewBox="0 0 300 170" role="img" aria-label="Diagrama de topologia em barramento com terminação">
+            <line class="link" x1="25" y1="85" x2="275" y2="85"/>
+            <rect x="14" y="75" width="12" height="20" rx="3" class="hub"/>
+            <rect x="274" y="75" width="12" height="20" rx="3" class="hub"/>
+            <circle class="node" cx="65" cy="85" r="11"/><circle class="node" cx="122" cy="85" r="11"/>
+            <circle class="node" cx="178" cy="85" r="11"/><circle class="node" cx="235" cy="85" r="11"/>
           </svg>
-          <span class="tag amber">Clássico industrial</span>
+          <span class="tag amber">Clássico industrial · RS-485</span>
           <h3>Barramento / Daisy-Chain</h3>
-          <p>Um único cabo vai passando "de mão em mão" de máquina em máquina.</p>
+          <p>Um único cabo linear passa de equipamento em equipamento com derivações curtas (<em>stubs</em>). Padrão do <strong>Modbus RTU (RS-485)</strong> e Profibus DP.</p>
           <ul class="pros-cons">
-            <li>Economiza muito cabeamento.</li>
-            <li class="con">Se romper no meio, metade da fábrica para.</li>
+            <li>Economiza muito cabeamento e alcança até 1.200 m em RS-485.</li>
+            <li>Requer <strong>resistores de terminação de 120 Ω</strong> apenas nas duas extremidades para evitar reflexão de sinal.</li>
+            <li class="con">Se o cabo principal romper no meio, o segmento após a falha perde comunicação.</li>
           </ul>
         </article>
 
@@ -85,8 +91,10 @@
           </svg>
           <span class="tag amber">Industrial moderno</span>
           <h3>Anel</h3>
-          <p>As máquinas são ligadas uma a uma, mas o cabo da última volta para o Switch.</p>
-          <ul class="pros-cons"><li>Se o cabo romper em qualquer ponto, os dados dão a volta pelo outro lado em milissegundos (redundância).</li></ul>
+          <p>As máquinas são conectadas em sequência e o cabo da última retorna ao Switch gerenciável.</p>
+          <ul class="pros-cons">
+            <li>Se o cabo romper em qualquer ponto, os dados percorrem o caminho inverso em milissegundos (redundância).</li>
+          </ul>
         </article>
 
         <article class="card topo-card">
@@ -104,14 +112,16 @@
           </svg>
           <span class="tag green">Wi-Fi e IoT</span>
           <h3>Malha (Mesh)</h3>
-          <p>Dispositivos sem fio se conectam a vários vizinhos ao mesmo tempo.</p>
-          <ul class="pros-cons"><li>O caminho da internet é dinâmico e contorna obstáculos.</li></ul>
+          <p>Dispositivos sem fio se conectam a vários vizinhos simultaneamente.</p>
+          <ul class="pros-cons">
+            <li>O roteamento é dinâmico e contorna obstáculos ou nós offline automaticamente.</li>
+          </ul>
         </article>
 
       </div>
 
-      <div class="callout info">
-        <strong>Dica:</strong> a estrela domina os escritórios; o barramento e o anel aparecem no chão de fábrica, onde economizar cabo e ter redundância faz diferença.
+      <div class="callout success">
+        <strong>Caso especial — Topologia Livre no AS-i:</strong> diferentemente do RS-485, a rede <strong>AS-i (IEC 62026-2)</strong> aceita barramento, estrela, árvore ou anel <strong>sem resistores de terminação</strong>, respeitando o limite total de <strong>100 m</strong> de cabo (expansível até 300 m ou 500 m com repetidores e extensores).
       </div>
     </div>
   </section>
@@ -127,7 +137,7 @@
     <div class="footer-grid">
       <div>
         <h4>Redes &amp; Indústria</h4>
-        <p>Base de conhecimento sobre infraestrutura de redes locais, protocolos industriais, sub-redes e comunicação AS-i.</p>
+        <p>Base de conhecimento sobre redes locais (OSI/TCP-IP), protocolos industriais (Modbus RTU, AS-i, Ethernet Industrial), sub-redes e CRC-16.</p>
       </div>
       <div>
         <h4>Fundamentos</h4>
@@ -148,14 +158,15 @@
         <h4>Prática &amp; Teoria</h4>
         <ul>
           <li><a href="conversao.html">Conversão &amp; Simuladores</a></li>
+          <li><a href="conversao.html#tab-modbus">Simulador Modbus &amp; CRC-16</a></li>
           <li><a href="explicacoes.html">Explicações Passo a Passo</a></li>
         </ul>
       </div>
     </div>
-    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação</div>
+    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação Industrial</div>
   </div>
 </footer>
-<script src="../js/main.js"></script>
+<script src="../js/main.js" defer></script>
 
 </body>
 </html>

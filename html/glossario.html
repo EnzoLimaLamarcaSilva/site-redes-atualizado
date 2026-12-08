@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Minidicionário | Redes &amp; Indústria</title>
-  <meta name="description" content="Endereço MAC, endereço IP, Gateway e PoE explicados de forma simples.">
+  <title>Minidicionário | Redes & Indústria</title>
+  <meta name="description" content="Glossário interativo com busca: MAC, IPv4, IPv6, ARP, Gateway, PoE, CIDR, RS-485, MAX485, CRC-16, APM e XOR.">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -12,16 +12,16 @@
 <header class="site-header">
   <div class="container nav">
     <a href="../index.html" class="brand">
-      <span class="brand-logo">⚡</span>
+      <span class="brand-logo" aria-hidden="true">⚡</span>
       <span>Redes &amp; Indústria<small>Base de Conhecimento</small></span>
     </a>
-    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu de navegação">
     <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
     <ul class="nav-links">
       <li><a href="../index.html">Início</a></li>
       <li><a href="ti-vs-ta.html">TI vs. TA</a></li>
       <li><a href="topologias.html">Topologias</a></li>
-      <li><a href="glossario.html" class="active">Glossário</a></li>
+      <li><a href="glossario.html" class="active" aria-current="page">Glossário</a></li>
       <li><a href="redes-escritorio.html">Escritório</a></li>
       <li><a href="redes-industriais.html">Chão de Fábrica</a></li>
       <li><a href="conversao.html">Conversão</a></li>
@@ -35,29 +35,52 @@
     <div class="container">
       <div class="breadcrumb"><a href="../index.html">Início</a> / Glossário</div>
       <h1>Minidicionário</h1>
-      <p>Termos essenciais que aparecem em qualquer conversa sobre redes, explicados com analogias simples.</p>
+      <p>Termos essenciais de redes corporativas, protocolos seriais e automação industrial explicados de forma direta.</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
+      <div class="glossary-search">
+        <input type="search" id="glossary-search" class="field-input" placeholder="Filtrar termo (ex.: ARP, RS-485, CRC-16, APM, IPv6)..." aria-label="Filtrar termos do glossário">
+        <span id="glossary-count" class="glossary-count"></span>
+      </div>
+
       <div class="grid grid-2">
 
         <article class="card term">
           <div class="abbr">MAC</div>
           <div>
             <h3>Endereço MAC</h3>
-            <p class="analogy">A "Placa de Chassi" física</p>
-            <p>Um código hexadecimal imutável gravado de fábrica na placa de rede do equipamento.</p>
+            <p class="analogy">A "Placa de Chassi" física (48 bits)</p>
+            <p>Código hexadecimal imutável gravado de fábrica na placa de rede (ex.: <code>00:1A:2B:3C:4D:5E</code>), usado na camada de enlace Ethernet junto à verificação de integridade FCS (CRC-32).</p>
           </div>
         </article>
 
         <article class="card term">
           <div class="abbr">IP</div>
           <div>
-            <h3>Endereço IP</h3>
-            <p class="analogy">O "CEP" lógico e temporário</p>
-            <p>É emprestado pela rede ao dispositivo para ele navegar na internet ou conversar com outras redes.</p>
+            <h3>Endereço IPv4</h3>
+            <p class="analogy">O "CEP" lógico de 32 bits</p>
+            <p>Identifica a rede e o host por meio de uma máscara ou prefixo CIDR (ex.: <code>192.168.1.0/24</code>), permitindo roteamento entre sub-redes diferentes.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr">IPv6</div>
+          <div>
+            <h3>Protocolo IPv6</h3>
+            <p class="analogy">O sucessor de 128 bits do IPv4</p>
+            <p>Usa endereços hexadecimais de 128 bits para superar o esgotamento do IPv4, eliminando a necessidade de NAT e simplificando a autoconfiguração de rede.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr">ARP</div>
+          <div>
+            <h3>Address Resolution Protocol</h3>
+            <p class="analogy">O "quem tem esse IP?" da rede local</p>
+            <p>Quando um dispositivo conhece o IP de destino na mesma LAN mas desconhece o MAC correspondente, envia uma requisição ARP em broadcast para descobri-lo.</p>
           </div>
         </article>
 
@@ -66,7 +89,7 @@
           <div>
             <h3>Gateway</h3>
             <p class="analogy">O "portão de saída"</p>
-            <p>O roteador que traduz os IPs da sua rede local (privados) para o IP público da internet.</p>
+            <p>Roteador que interliga a rede local (IPs privados) a outras sub-redes ou à internet pública.</p>
           </div>
         </article>
 
@@ -75,7 +98,7 @@
           <div>
             <h3>Power over Ethernet</h3>
             <p class="analogy">Energia e dados no mesmo cabo</p>
-            <p>Tecnologia que envia eletricidade e dados juntos. Muito usada em câmeras IP.</p>
+            <p>Tecnologia que transporta alimentação elétrica e tráfego Ethernet no mesmo cabo de par trançado — comum em câmeras IP e pontos de acesso.</p>
           </div>
         </article>
 
@@ -84,23 +107,59 @@
           <div>
             <h3>Notação CIDR (/24, /26)</h3>
             <p class="analogy">O divisor de "rua" e "casa"</p>
-            <p>Indica quantos bits <code>1</code> existem na máscara de sub-rede para separar o endereço da rede dos dispositivos.</p>
+            <p>Indica quantos bits <code>1</code> existem na máscara de sub-rede para separar a porção de rede da porção de dispositivos (hosts).</p>
           </div>
         </article>
 
         <article class="card term">
-          <div class="abbr">XOR</div>
+          <div class="abbr amber">RS-485</div>
           <div>
-            <h3>Lógica XOR (Paridade)</h3>
+            <h3>Padrão EIA/TIA-485</h3>
+            <p class="analogy">A estrada diferencial do chão de fábrica</p>
+            <p>Camada física serial a 2 fios (<code>A/D−</code> e <code>B/D+</code>) com sinal diferencial (<code>±200 mV</code>), alta imunidade a ruído, alcance até 1.200 m e terminação de <code>120 Ω</code> nas extremidades.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr amber">MAX485</div>
+          <div>
+            <h3>Transceptor MAX485</h3>
+            <p class="analogy">O tradutor TTL ↔ RS-485</p>
+            <p>Circuito integrado que converte sinais UART/TTL de microcontroladores em sinais diferenciais RS-485. Seus pinos <code>DE</code> e <code>/RE</code> alternam transmissão e escuta em modo half-duplex.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr amber">CRC-16</div>
+          <div>
+            <h3>Verificação Cíclica de Redundância</h3>
+            <p class="analogy">O selo matemático do Modbus RTU</p>
+            <p>Checksum de 2 bytes calculado com valor inicial <code>0xFFFF</code> e polinômio reverso <code>0xA001</code>, anexado em ordem Little-Endian (Low Byte primeiro) para detectar corrupção de dados.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr green">APM</div>
+          <div>
+            <h3>Alternating Pulse Modulation</h3>
+            <p class="analogy">Dados senoidais sobre 30 V CC no AS-i</p>
+            <p>Modulação derivada da codificação Manchester que sobrepõe pulsos alternados de dados à alimentação CC no cabo amarelo AS-i, com auto-sincronismo e baixa emissão eletromagnética.</p>
+          </div>
+        </article>
+
+        <article class="card term">
+          <div class="abbr green">XOR</div>
+          <div>
+            <h3>Lógica XOR (Paridade Par)</h3>
             <p class="analogy">O conferente de bits no AS-i</p>
-            <p>Operação lógica usada para calcular o Bit de Paridade Par (PB) nos telegramas industriais AS-i.</p>
+            <p>Operação OU Exclusivo usada para definir o Bit de Paridade Par (<code>PB</code>) nos telegramas AS-i de 14 e 7 bits, garantindo número par de bits <code>1</code>.</p>
           </div>
         </article>
 
       </div>
 
       <div class="callout info">
-        <strong>Para lembrar:</strong> o MAC identifica o equipamento; o IP identifica onde ele está na rede; o Gateway é a saída para outras redes.
+        <strong>Para lembrar:</strong> o MAC identifica o equipamento na LAN (descoberto via ARP); o IP identifica onde ele está na rede; o Gateway é a saída para outras redes.
       </div>
     </div>
   </section>
@@ -116,7 +175,7 @@
     <div class="footer-grid">
       <div>
         <h4>Redes &amp; Indústria</h4>
-        <p>Base de conhecimento sobre infraestrutura de redes locais, protocolos industriais, sub-redes e comunicação AS-i.</p>
+        <p>Base de conhecimento sobre redes locais (OSI/TCP-IP), protocolos industriais (Modbus RTU, AS-i, Ethernet Industrial), sub-redes e CRC-16.</p>
       </div>
       <div>
         <h4>Fundamentos</h4>
@@ -137,14 +196,15 @@
         <h4>Prática &amp; Teoria</h4>
         <ul>
           <li><a href="conversao.html">Conversão &amp; Simuladores</a></li>
+          <li><a href="conversao.html#tab-modbus">Simulador Modbus &amp; CRC-16</a></li>
           <li><a href="explicacoes.html">Explicações Passo a Passo</a></li>
         </ul>
       </div>
     </div>
-    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação</div>
+    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação Industrial</div>
   </div>
 </footer>
-<script src="../js/main.js"></script>
+<script src="../js/main.js" defer></script>
 
 </body>
 </html>

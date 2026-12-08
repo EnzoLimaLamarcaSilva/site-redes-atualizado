@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Redes Locais e Industriais | Base de Conhecimento</title>
-  <meta name="description" content="Como computadores e máquinas de fábrica conversam entre si: redes de escritório, redes industriais, conversão numérica, CIDR e protocolo AS-i.">
+  <meta name="description" content="Guia completo sobre redes corporativas (OSI/TCP-IP), cabeamento, protocolo Modbus RTU (RS-485 e CRC-16), rede AS-i e simuladores interativos.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,13 +12,13 @@
 <header class="site-header">
   <div class="container nav">
     <a href="index.html" class="brand">
-      <span class="brand-logo">⚡</span>
+      <span class="brand-logo" aria-hidden="true">⚡</span>
       <span>Redes &amp; Indústria<small>Base de Conhecimento</small></span>
     </a>
-    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu de navegação">
     <label for="nav-toggle" class="nav-burger" aria-hidden="true"><span></span><span></span><span></span></label>
     <ul class="nav-links">
-      <li><a href="index.html" class="active">Início</a></li>
+      <li><a href="index.html" class="active" aria-current="page">Início</a></li>
       <li><a href="html/ti-vs-ta.html">TI vs. TA</a></li>
       <li><a href="html/topologias.html">Topologias</a></li>
       <li><a href="html/glossario.html">Glossário</a></li>
@@ -36,7 +36,7 @@
       <div>
         <span class="eyebrow">Infraestrutura, Redes &amp; Automação</span>
         <h1>Como computadores e <span>máquinas de fábrica</span> conversam entre si</h1>
-        <p class="lead">Um guia completo e interativo sobre redes locais e industriais: dos cabos do escritório aos protocolos da Indústria 4.0, cálculos de IP/CIDR e telegramas AS-i.</p>
+        <p class="lead">Um guia completo e interativo sobre redes locais e industriais: dos modelos OSI/TCP-IP e cabeamento do escritório ao barramento RS-485 (Modbus RTU), rede AS-i, cálculos de IP/CIDR e validação CRC-16.</p>
         <div class="hero-actions">
           <a href="html/ti-vs-ta.html" class="btn primary">Começar pelo básico →</a>
           <a href="html/conversao.html" class="btn">Conversão &amp; Simuladores</a>
@@ -45,10 +45,10 @@
       </div>
       <div class="hero-visual" aria-label="Pirâmide de camadas de rede industrial">
         <div class="pyramid">
-          <div class="p1">☁ Nuvem · OPC UA · MQTT</div>
-          <div class="p2">🏭 Ethernet Industrial · Profinet · EtherCAT</div>
-          <div class="p3">🔗 Fieldbus · Profibus · DeviceNet · CC-Link</div>
-          <div class="p4">📡 Sensores · AS-i · IO-Link</div>
+          <div class="p1">☁ Gestão &amp; Nuvem · TCP/IP · OPC UA · MQTT</div>
+          <div class="p2">🏭 Ethernet Industrial · Profinet · Modbus TCP · EtherCAT</div>
+          <div class="p3">🔗 Fieldbus Serial · Modbus RTU (RS-485) · Profibus · DeviceNet</div>
+          <div class="p4">📡 Nível de Campo · AS-i (IEC 62026-2) · IO-Link</div>
         </div>
       </div>
     </div>
@@ -57,8 +57,8 @@
   <section class="section">
     <div class="container">
       <div class="stats">
-        <div class="stat"><strong>100 m</strong><span>limite do cabo Ethernet</span></div>
-        <div class="stat"><strong>50 ms</strong><span>atraso que pode danificar uma esteira</span></div>
+        <div class="stat"><strong>1.200 m</strong><span>alcance máximo do RS-485 (Modbus RTU)</span></div>
+        <div class="stat"><strong>≤ 5 ms</strong><span>ciclo de varredura AS-i (31 escravos)</span></div>
         <div class="stat"><strong>14 / 7 bits</strong><span>pedido e resposta no protocolo AS-i</span></div>
         <div class="stat"><strong>2ⁿ − 2</strong><span>fórmula de hosts válidos na sub-rede</span></div>
       </div>
@@ -68,48 +68,48 @@
   <section class="section">
     <div class="container">
       <h2 class="section-title">Explore os tópicos</h2>
-      <p class="section-sub">Cada página aborda um bloco do conteúdo teórico ou prático. Siga a ordem ou acesse diretamente as ferramentas de conversão e explicações.</p>
+      <p class="section-sub">Cada página aborda um bloco teórico ou prático. Siga a sequência sugerida ou acesse diretamente os simuladores de IP/CIDR, AS-i e Modbus RTU.</p>
       <div class="grid grid-3">
         <a class="card" href="html/ti-vs-ta.html">
           <div class="icon">⚖️</div>
           <h3>TI vs. TA (IT/OT)</h3>
-          <p>Os dois mundos que a Indústria 4.0 tenta unir: escritório e chão de fábrica.</p>
+          <p>Os dois mundos que a Indústria 4.0 integra: largura de banda corporativa vs. determinismo de fábrica.</p>
           <span class="more">Ler mais →</span>
         </a>
         <a class="card" href="html/topologias.html">
           <div class="icon amber">🕸️</div>
           <h3>Topologias de Rede</h3>
-          <p>Estrela, barramento, anel e malha: como os cabos se organizam.</p>
+          <p>Estrela, barramento (RS-485 com 120 Ω), anel, malha e topologia livre do AS-i.</p>
           <span class="more">Ler mais →</span>
         </a>
         <a class="card" href="html/glossario.html">
           <div class="icon green">📖</div>
           <h3>Minidicionário</h3>
-          <p>MAC, IP, Gateway e PoE explicados com analogias do dia a dia.</p>
+          <p>MAC, IP, ARP, IPv6, RS-485, MAX485, CRC-16, APM e XOR com busca instantânea.</p>
           <span class="more">Ler mais →</span>
         </a>
         <a class="card" href="html/redes-escritorio.html">
           <div class="icon">💻</div>
           <h3>Redes de Escritório</h3>
-          <p>Ethernet, Wi-Fi e Fibra Óptica: as redes corporativas.</p>
+          <p>Cabeamento Cat 5e/6/6A (T568A/B), Fibra Óptica, Wi-Fi e modelos OSI e TCP/IP.</p>
           <span class="more">Ler mais →</span>
         </a>
         <a class="card" href="html/redes-industriais.html">
           <div class="icon amber">🏭</div>
           <h3>Redes Industriais</h3>
-          <p>Profinet, EtherCAT, Fieldbus, AS-i, IO-Link, HART, OPC UA e MQTT.</p>
+          <p>Modbus RTU (RS-485), AS-i (APM e cabo amarelo), Profinet, EtherCAT, HART, OPC UA e MQTT.</p>
           <span class="more">Ler mais →</span>
         </a>
         <a class="card" href="html/conversao.html">
           <div class="icon green">🧮</div>
           <h3>Conversão &amp; Simuladores</h3>
-          <p>Conversor Decimal/Binário/Hex, Calculadora IPv4/CIDR (AND) e Simulador AS-i com XOR.</p>
+          <p>Bases (Dec/Bin/Hex), IPv4/CIDR (AND), Telegramas AS-i (XOR) e Simulador Modbus RTU + CRC-16.</p>
           <span class="more">Abrir ferramentas →</span>
         </a>
         <a class="card" href="html/explicacoes.html">
-          <div class="icon">📘</div>
+          <div class="icon purple">📘</div>
           <h3>Explicações Passo a Passo</h3>
-          <p>Tabela mágica dos 8 bits, máscaras CIDR, telegramas Mestre-Escravo AS-i e lógica XOR.</p>
+          <p>Tabela dos 8 bits, CIDR, codificação APM/AS-i, lógica XOR e decodificação Modbus 0x03 com CRC-16.</p>
           <span class="more">Estudar teoria →</span>
         </a>
       </div>
@@ -122,7 +122,7 @@
     <div class="footer-grid">
       <div>
         <h4>Redes &amp; Indústria</h4>
-        <p>Base de conhecimento sobre infraestrutura de redes locais, protocolos industriais, sub-redes e comunicação AS-i.</p>
+        <p>Base de conhecimento sobre redes locais (OSI/TCP-IP), protocolos industriais (Modbus RTU, AS-i, Ethernet Industrial), sub-redes e CRC-16.</p>
       </div>
       <div>
         <h4>Fundamentos</h4>
@@ -143,14 +143,15 @@
         <h4>Prática &amp; Teoria</h4>
         <ul>
           <li><a href="html/conversao.html">Conversão &amp; Simuladores</a></li>
+          <li><a href="html/conversao.html#tab-modbus">Simulador Modbus &amp; CRC-16</a></li>
           <li><a href="html/explicacoes.html">Explicações Passo a Passo</a></li>
         </ul>
       </div>
     </div>
-    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação</div>
+    <div class="copy">Base de Conhecimento · Infraestrutura, Redes &amp; Automação Industrial</div>
   </div>
 </footer>
-<script src="js/main.js"></script>
+<script src="js/main.js" defer></script>
 
 </body>
 </html>
